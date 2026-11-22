@@ -1,0 +1,100 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 2.2rem 5vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+  pointer-events: none;
+  color: #ffffff;
+  background-color: transparent;
+  transition: transform 0.35s ease,
+              background-color 0.35s ease,
+              padding 0.35s ease,
+              border-color 0.35s ease;
+  will-change: transform, padding, background-color;
+}
+
+/* Quiet, solid matte navigation bar on scroll */
+.navScrolled {
+  background-color: rgba(12, 12, 12, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 1.1rem 5vw;
+  pointer-events: auto;
+}
+
+/* Smoothly hide header when scrolling down */
+.navHidden {
+  transform: translateY(-100%);
+}
+
+.nav a {
+  pointer-events: auto;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo a {
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.25s ease;
+}
+
+.logo a:hover {
+  opacity: 0.85;
+}
+
+.logoImg {
+  height: 36px;
+  width: auto;
+  transition: height 0.3s ease;
+}
+
+.navScrolled .logoImg {
+  height: 30px;
+}
+
+.links {
+  display: flex;
+  gap: 3rem;
+}
+
+.links li a {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.85);
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  transition: color 0.25s ease;
+}
+
+.links li a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .nav {
+    padding: 1.4rem 5vw;
+  }
+  .navScrolled {
+    padding: 0.9rem 5vw;
+  }
+  .logoImg {
+    height: 28px;
+  }
+  .navScrolled .logoImg {
+    height: 24px;
+  }
+  .links {
+    display: none;
+  }
+}

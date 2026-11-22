@@ -1,0 +1,99 @@
+/*
+  Hero Layout: Full bleed video, refined editorial typography.
+*/
+.hero {
+  height: 100vh;
+  height: 100svh;
+  position: relative;
+  background-color: var(--color-bg);
+  overflow: hidden;
+}
+
+.sticky {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+/* ── LOADER ─────────────────────────── */
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+/* ── VIDEO ───────────────────────────── */
+.video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100svh;
+  object-fit: cover;
+  z-index: 1;
+  display: block;
+}
+
+/* ── CLEAN NATURAL VIGNETTE ──────────── */
+/* Extremely light natural gradient so the original film colors remain pristine */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0.35) 0%,
+    transparent 18%,
+    transparent 82%,
+    rgba(10, 10, 10, 0.45) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ── SCROLL HINT (Minimal & Clean) ───── */
+.scrollHint {
+  position: absolute;
+  left: 50%;
+  bottom: 3.5vh;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.scrollArrow {
+  animation: bounce 2.4s infinite ease-in-out;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollArrow { animation: none; }
+}
