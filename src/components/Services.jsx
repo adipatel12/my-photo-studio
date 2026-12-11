@@ -1,31 +1,25 @@
 import { useState } from 'react';
+import { resolvePhotoAsset } from '../data/portfolioData';
 import styles from './Services.module.css';
 
+function serviceItem(id, title, desc, originalPath) {
+  const asset = resolvePhotoAsset(originalPath);
+  return {
+    id,
+    title,
+    desc,
+    img: asset.thumbSrc,
+    width: asset.width,
+    height: asset.height,
+    alt: `${title} — ${asset.alt}`,
+  };
+}
+
 const services = [
-  {
-    id: '01',
-    title: 'WEDDING',
-    desc: 'Photography & Cinematic Films',
-    img: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2069&auto=format&fit=crop'
-  },
-  {
-    id: '02',
-    title: 'PORTRAIT',
-    desc: 'Character · Emotion · Identity',
-    img: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=2000&auto=format&fit=crop'
-  },
-  {
-    id: '03',
-    title: 'PRODUCT',
-    desc: 'Commercial Photography',
-    img: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=2070&auto=format&fit=crop'
-  },
-  {
-    id: '04',
-    title: 'EVENTS',
-    desc: 'Moments Worth Remembering',
-    img: 'https://images.unsplash.com/photo-1511556532299-8f662fc26c06?q=80&w=2070&auto=format&fit=crop'
-  }
+  serviceItem('01', 'Wedding', 'Documentary & Editorial Coverage', '/Wedding/Zeel/Wedding/DSC02015.jpg.jpeg'),
+  serviceItem('02', 'Portrait', 'Bridal, Couple & Studio Sessions', '/Wedding/Zeel/Wedding/DSC01920.jpg.jpeg'),
+  serviceItem('03', 'Product', 'Commercial & Detail Commissions', '/Wedding/Prince/DSC01709 copy.jpg'),
+  serviceItem('04', 'Events', 'Pre-Wedding, Maternity & Family Ceremonies', '/Wedding/Zeel/03/IMG_1793.JPEG'),
 ];
 
 export default function Services() {
@@ -36,9 +30,9 @@ export default function Services() {
       <div className={`container ${styles.container}`}>
         
         <div className={styles.textContent}>
-          <span className="text-label">Expertise</span>
-          <h2 className="text-display" style={{ fontSize: 'clamp(2.5rem, 6vw, 5rem)', marginBottom: '4rem', marginTop: '1rem' }}>
-            OUR SERVICES
+          <span className="text-label">Services</span>
+          <h2 className="text-display" style={{ fontSize: 'clamp(2.4rem, 4.5vw, 4rem)', marginBottom: '3.5rem', marginTop: '0.85rem' }}>
+            What We Photograph
           </h2>
 
           <ul className={styles.list}>
@@ -67,7 +61,14 @@ export default function Services() {
               key={svc.id}
               className={`${styles.imageWrapper} ${hoveredIndex === i ? styles.imageActive : ''}`}
             >
-              <img src={svc.img} alt={svc.title} loading="lazy" />
+              <img
+                src={svc.img}
+                alt={svc.alt}
+                width={svc.width}
+                height={svc.height}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           ))}
         </div>

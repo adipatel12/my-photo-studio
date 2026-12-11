@@ -85,8 +85,33 @@
 }
 
 @media (max-width: 768px) {
+  .contactSection {
+    padding: 10vh 0;
+  }
   .container {
     grid-template-columns: 1fr;
-    gap: 4rem;
+    gap: 3rem;
+  }
+  .form {
+    gap: 2rem;
+  }
+  .inputGroup input,
+  .inputGroup select,
+  .inputGroup textarea {
+    font-size: 16px; /* Prevents auto-zoom on iOS */
+    padding: 0.65rem 0;
+  }
+  .form button {
+    width: 100%;
+    padding: 1.1rem 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .contactSection {
+    padding: 8vh 0;
+  }
+  .container {
+    gap: 2.5rem;
   }
 }

@@ -2,10 +2,10 @@ import styles from './WhatsAppButton.module.css';
 
 /**
  * Floating WhatsApp contact button.
- * Default phone number: '91XXXXXXXXXX' (replace with your actual number).
  */
-export default function WhatsAppButton({ phoneNumber = '91XXXXXXXXXX' }) {
-  const whatsappUrl = `https://wa.me/${phoneNumber}`;
+export default function WhatsAppButton({ phoneNumber = '919904111836' }) {
+  const cleanNumber = phoneNumber.replace(/\D/g, '');
+  const whatsappUrl = `https://wa.me/${cleanNumber}`;
 
   return (
     <div className={styles.whatsappWrapper}>

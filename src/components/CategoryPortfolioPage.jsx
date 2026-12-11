@@ -66,16 +66,14 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
 
           {/* Category Title & Tagline */}
           <div className={styles.headerContent}>
-            <span className="text-label" style={{ color: '#d8c4a0' }}>{category.badge}</span>
+            <span className="text-label" style={{ color: 'var(--color-accent-warm)' }}>{category.badge}</span>
             <h1 className={styles.heroTitle}>{category.title}</h1>
             <p className={styles.heroTagline}>{category.tagline}</p>
 
             <div className={styles.statsRow}>
-              <span>{category.videos.length} CINEMATIC FILMS</span>
-              <span className={styles.dot}>•</span>
-              <span>{category.images.length} EDITORIAL PHOTOGRAPHS</span>
-              <span className={styles.dot}>•</span>
-              <span>4K MASTER ARCHIVE</span>
+              <span>{category.videos.length} Films</span>
+              <span className={styles.dot}>·</span>
+              <span>{category.images.length} Photographs</span>
             </div>
           </div>
 
@@ -88,11 +86,11 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
           
           <div className={styles.sectionHeader}>
             <div>
-              <span className="text-label">SECTION 01</span>
-              <h2 className={styles.sectionTitle}>CINEMATIC VIDEO ARCHIVE</h2>
+              <span className="text-label">Motion</span>
+              <h2 className={styles.sectionTitle}>Selected Films</h2>
             </div>
             <p className={styles.sectionDesc}>
-              Moving pictures captured in cinematic colour, sound and authentic emotion.
+              Highlights edited with natural sound, atmosphere, and pacing.
             </p>
           </div>
 
@@ -106,7 +104,15 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
               >
                 {/* Thumbnail Container */}
                 <div className={styles.videoThumbWrapper}>
-                  <img src={vid.thumbnail} alt={vid.title} className={styles.videoThumb} loading="lazy" />
+                  <img
+                    src={vid.thumbnail}
+                    alt={vid.title}
+                    width={vid.thumbWidth || 900}
+                    height={vid.thumbHeight || 600}
+                    className={styles.videoThumb}
+                    loading="lazy"
+                    decoding="async"
+                  />
                   
                   {/* Play Button Overlay */}
                   <div className={styles.playOverlay}>
@@ -142,11 +148,11 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
           
           <div className={styles.sectionHeader}>
             <div>
-              <span className="text-label">SECTION 02</span>
-              <h2 className={styles.sectionTitle}>PHOTOGRAPHY GALLERY</h2>
+              <span className="text-label">Stills</span>
+              <h2 className={styles.sectionTitle}>Photographs</h2>
             </div>
             <p className={styles.sectionDesc}>
-              Click any photograph to view in full-screen high-resolution lightbox.
+              Select any photograph to view full screen.
             </p>
           </div>
 
@@ -159,7 +165,15 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
                 data-cursor="VIEW"
               >
                 <div className={styles.photoWrapper}>
-                  <img src={img.src} alt={img.title} className={styles.photo} loading="lazy" />
+                  <img
+                    src={img.src}
+                    alt={img.alt || img.title}
+                    width={img.width || 900}
+                    height={img.height || 1125}
+                    className={styles.photo}
+                    loading={idx < 3 ? 'eager' : 'lazy'}
+                    decoding="async"
+                  />
                   <div className={styles.photoOverlay}>
                     <span className={styles.expandIcon}>⤢</span>
                     <h4 className={styles.photoTitle}>{img.title}</h4>
@@ -177,10 +191,10 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
       <section className={styles.ctaSection}>
         <div className="container">
           <div className={styles.ctaBox}>
-            <span className="text-label" style={{ color: '#d8c4a0' }}>INQUIRIES & BOOKINGS</span>
-            <h3 className={styles.ctaHeading}>READY TO CREATE YOUR OWN STORY?</h3>
+            <span className="text-label" style={{ color: 'var(--color-accent-warm)' }}>Inquiries</span>
+            <h3 className={styles.ctaHeading}>Planning an upcoming celebration?</h3>
             <p className={styles.ctaSub}>
-              Accepting commissions worldwide for {category.name} photography and cinematic films.
+              Get in touch to check availability for {category.name.toLowerCase()} photography and film coverage.
             </p>
             <button 
               type="button" 
@@ -188,7 +202,7 @@ export default function CategoryPortfolioPage({ categorySlug, onNavigate }) {
               onClick={() => onNavigate('/#contact')}
               data-cursor="CONTACT"
             >
-              Get in Touch with Studio
+              Get in Touch
             </button>
           </div>
         </div>

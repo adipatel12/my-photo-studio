@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { resolvePhotoAsset } from '../data/portfolioData';
 import styles from './About.module.css';
+
+const aboutPortrait = resolvePhotoAsset('/Pre-wedding/Vijay & Urvi Pre wedding/DSC00803 copy.jpg');
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,39 +22,48 @@ export default function About() {
   const imageRef = useRef(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Fade in text content
-      gsap.fromTo(textRef.current,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1, 
-          y: 0,
-          duration: 1.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 75%'
-          }
-        }
-      );
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
-      // Subtle parallax on portrait
-      if (imageRef.current) {
-        gsap.fromTo(imageRef.current,
-          { y: '-8%' },
+    const ctx = gsap.context(() => {
+      if (textRef.current) {
+        gsap.fromTo(
+          textRef.current,
+          { opacity: 0, y: 20 },
           {
-            y: '8%',
-            ease: 'none',
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: true
-            }
+              start: 'top 80%',
+              once: true,
+            },
           }
         );
       }
-    });
+
+      if (imageRef.current) {
+        gsap.fromTo(
+          imageRef.current,
+          { opacity: 0.65, y: 16 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 80%',
+              once: true,
+            },
+          }
+        );
+      }
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
@@ -60,68 +72,62 @@ export default function About() {
     <section id="about" ref={sectionRef} className={styles.aboutSection}>
       <div className={`container ${styles.container}`}>
         
-        {/* Left Column: Text & Story */}
+        {/* Left Column: Editorial Studio Story */}
         <div ref={textRef} className={styles.textContent}>
           
           <div className={styles.headerBlock}>
-            <span className="text-label" style={{ color: '#d8c4a0' }}>ABOUT US — MEMORIES PHOTO STUDIO</span>
+            <span className="text-label">About the Studio</span>
             <h2 className={styles.statement}>
-              CAPTURING MOMENTS,<br />
-              <span className={styles.highlight}>CREATING MEMORIES.</span>
+              Memories Photo Studio
             </h2>
             <p className={styles.founderGreeting}>
-              Hello! I'm <strong className={styles.strongText}>Rajesh</strong>, Founder of <span className={styles.brandText}>Memories Photo Studio</span>.
+              Founded by <strong className={styles.strongText}>Rajesh</strong> — over seven years of wedding photography and candid cinematography.
             </p>
           </div>
 
-          {/* Stats Bar */}
+          {/* Quiet Typographic Credentials */}
           <div className={styles.statsGrid}>
             <div className={styles.statCard}>
-              <span className={styles.statNumber}>7+</span>
-              <span className={styles.statLabel}>Years Experience</span>
+              <span className={styles.statNumber}>7+ Years</span>
+              <span className={styles.statLabel}>In the field</span>
             </div>
             <div className={styles.statCard}>
               <span className={styles.statNumber}>300+</span>
-              <span className={styles.statLabel}>Weddings Covered</span>
+              <span className={styles.statLabel}>Weddings covered</span>
             </div>
             <div className={styles.statCard}>
-              <span className={styles.statNumber}>100%</span>
-              <span className={styles.statLabel}>Candid & Cinematic</span>
+              <span className={styles.statNumber}>Candid</span>
+              <span className={styles.statLabel}>Photo & Cinema</span>
             </div>
           </div>
 
-          {/* Main Story Narrative */}
+          {/* Authentic Narrative */}
           <div className={styles.description}>
             <p>
-              With over <strong>7+ years of experience</strong> in the photography and cinematography industry and <strong>300+ weddings covered</strong>, I specialize in capturing genuine emotions, beautiful moments, and timeless memories through my lens.
+              With more than seven years behind the camera and over 300 weddings documented, my focus has always been on real human emotion rather than staged poses.
             </p>
             <p>
-              My passion lies in <strong>Candid Photography and Cinematography</strong>, where every picture tells a story and every frame captures an emotion. I believe photography is not just about taking pictures; it's about preserving feelings and memories that last a lifetime.
+              From quiet morning preparations to late-night family celebrations, we photograph and film each day as it unfolds naturally — keeping the colors true and the memories honest.
             </p>
           </div>
 
-          {/* Our Specialties */}
+          {/* Specialties List */}
           <div className={styles.specialtiesBlock}>
-            <h4 className={styles.subHeading}>OUR SPECIALTIES</h4>
-            <div className={styles.specialtiesList}>
+            <h4 className={styles.subHeading}>Focus Areas</h4>
+            <ul className={styles.specialtiesList}>
               {specialties.map((spec) => (
-                <div key={spec} className={styles.specialtyPill}>
-                  <span className={styles.pillDot}>✦</span>
-                  <span>{spec}</span>
-                </div>
+                <li key={spec} className={styles.specialtyItem}>
+                  {spec}
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          {/* Vision Statement Quote */}
+          {/* Founder Note */}
           <div className={styles.visionBox}>
-            <h4 className={styles.visionTag}>OUR VISION</h4>
             <blockquote className={styles.visionQuote}>
-              “At Memories Photo Studio, our goal is to turn your special moments into beautiful stories. From the smallest emotions to the biggest celebrations, we focus on every detail to deliver memories you will cherish forever.”
+              “Our aim is straightforward: pay close attention to the people in front of us, respect the rhythm of the day, and deliver photographs that still feel honest decades from now.”
             </blockquote>
-            <p className={styles.visionMotto}>
-              Your Moments. Our Passion. Memories Forever.
-            </p>
             <div className={styles.signature}>
               <span className={styles.sigName}>— Rajesh</span>
               <span className={styles.sigRole}>Founder, Memories Photo Studio</span>
@@ -130,27 +136,24 @@ export default function About() {
 
           <div>
             <a href="#contact" className="btn-primary" data-cursor="CONNECT">
-              Connect with Rajesh
+              Get in Touch with Rajesh
             </a>
           </div>
 
         </div>
 
-        {/* Right Column: Visual Portrait Block */}
+        {/* Right Column: Clean, Unobstructed Portrait */}
         <div className={styles.imageBlock}>
           <div className={styles.imageWrapper}>
             <img 
               ref={imageRef}
-              src="https://images.unsplash.com/photo-1554048665-8c3ba53644f6?q=80&w=1974&auto=format&fit=crop" 
-              alt="Rajesh - Founder of Memories Photo Studio" 
+              src={aboutPortrait.thumbSrc} 
+              alt="Memories Photo Studio - Candid Photography & Cinematography" 
+              width={aboutPortrait.width}
+              height={aboutPortrait.height}
               loading="lazy" 
+              decoding="async"
             />
-            
-            {/* Experience Floating Badge */}
-            <div className={styles.experienceBadge}>
-              <span className={styles.badgeHighlight}>7+ YEARS</span>
-              <span className={styles.badgeSub}>300+ Weddings Covered</span>
-            </div>
           </div>
         </div>
 

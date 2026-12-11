@@ -1,8 +1,81 @@
 /**
  * Dedicated Portfolio Data Store for Memories Photo Studio
  * 4 Distinct Categories: Wedding, Baby Shower, Commercial, Pre-Wedding
- * Each category contains its own dedicated Videos and Photographs.
+ * Each category serves lightweight WebP thumbnails in grids and
+ * loads high-resolution WebP images on demand in the lightbox.
  */
+
+import photoManifest from './photoManifest.json';
+
+const manifestByOriginal = new Map(
+  photoManifest.images.map((item) => [item.originalRelPath, item])
+);
+
+/**
+ * Resolve an original relative path (e.g. '/Wedding/Zeel/03/IMG_1793.JPEG')
+ * to its optimized WebP thumbnail and full-display lightbox variants.
+ */
+export function resolvePhotoAsset(originalRelPath) {
+  const entry = manifestByOriginal.get(originalRelPath);
+  if (!entry) {
+    const encoded = encodeURI(originalRelPath);
+    return {
+      thumbSrc: encoded,
+      fullSrc: encoded,
+      width: 900,
+      height: 600,
+      fullWidth: 2000,
+      fullHeight: 1333,
+      alt: 'Memories Photo Studio photography',
+    };
+  }
+  return {
+    thumbSrc: encodeURI(entry.thumbPath),
+    fullSrc: encodeURI(entry.fullPath),
+    width: entry.thumbWidth,
+    height: entry.thumbHeight,
+    fullWidth: entry.fullWidth,
+    fullHeight: entry.fullHeight,
+    alt: entry.alt,
+  };
+}
+
+function photoItem(id, title, caption, originalRelPath, aspect = 'portrait') {
+  const asset = resolvePhotoAsset(originalRelPath);
+  return {
+    id,
+    title,
+    caption,
+    src: asset.thumbSrc,
+    fullSrc: asset.fullSrc,
+    width: asset.width,
+    height: asset.height,
+    fullWidth: asset.fullWidth,
+    fullHeight: asset.fullHeight,
+    alt: `${title} — ${asset.alt}`,
+    aspect,
+  };
+}
+
+function videoItem({ id, title, subtitle, tag, duration, thumbnailPath, videoUrl, featured }) {
+  const thumb = resolvePhotoAsset(thumbnailPath);
+  return {
+    id,
+    title,
+    subtitle,
+    tag,
+    duration,
+    thumbnail: thumb.thumbSrc,
+    thumbWidth: thumb.width,
+    thumbHeight: thumb.height,
+    videoUrl,
+    ...(featured ? { featured: true } : {}),
+  };
+}
+
+const weddingCover = resolvePhotoAsset('/Wedding/Prince/DSC01749 copy.jpg');
+const babyShowerCover = resolvePhotoAsset('/Baby Shower/Dr Arpita Maternity/04.jpg');
+const preWeddingCover = resolvePhotoAsset('/Pre-wedding/YAsh mahek/DSC01301 copy.jpg');
 
 export const categories = [
   {
@@ -10,215 +83,165 @@ export const categories = [
     slug: 'wedding',
     name: 'Wedding',
     shortTitle: 'Wedding',
-    title: 'Wedding Cinematography & Photography',
-    tagline: 'Timeless vows, sacred rituals, and the poetic celebration of two souls uniting.',
-    badge: 'CINEMATIC & EDITORIAL',
-    coverImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
+    title: 'Wedding Photography & Films',
+    tagline: 'Quiet morning preparations, family traditions, and full-day documentary coverage.',
+    badge: 'Weddings',
+    coverImage: weddingCover.thumbSrc,
+    coverWidth: weddingCover.width,
+    coverHeight: weddingCover.height,
     videos: [
-      {
+      videoItem({
         id: 'w-v1',
         title: 'Dharmik & Zeel — The Royal Vows',
         subtitle: 'Palace Heritage Wedding · Udaipur',
         tag: 'Featured 4K Film',
         duration: '03:45',
-        thumbnail: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=1200&auto=format&fit=crop',
+        thumbnailPath: '/Wedding/Zeel/Wedding/DSC02084.jpg.jpeg',
         videoUrl: '/cinematic-hero.mp4',
-        featured: true
-      },
-      {
+        featured: true,
+      }),
+      videoItem({
         id: 'w-v2',
-        title: 'Aarav & Meera — Golden Hour Symphony',
-        subtitle: 'Sunset Mandap & Coastal Reverie',
+        title: 'Prince — Garden Heritage Wedding',
+        subtitle: 'Palm Courtyard & Sunset Portraits',
         tag: 'Cinematic Highlight',
         duration: '04:12',
-        thumbnail: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
-      },
-      {
+        thumbnailPath: '/Wedding/Prince/DSC01688 copy.jpg',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+      }),
+      videoItem({
         id: 'w-v3',
-        title: 'Rohan & Ananya — Sacred Flames',
-        subtitle: 'Traditional Vedic Rituals & Pheras',
+        title: 'Zeel — Sacred Mandap & Varmala',
+        subtitle: 'Floral Pavilion & Joyous Celebrations',
         tag: 'Heritage Film',
         duration: '02:50',
-        thumbnail: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'
-      },
-      {
+        thumbnailPath: '/Wedding/Zeel/03/IMG_1793.JPEG',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+      }),
+      videoItem({
         id: 'w-v4',
-        title: 'Kabir & Rhea — Sangeet & Celebration',
-        subtitle: 'Starlight Reception & Dance Gala',
-        tag: 'Party Teaser',
+        title: 'Intimate Promises — Wedding Reel',
+        subtitle: 'Candid Emotions & Bridal Elegance',
+        tag: 'Studio Highlight',
         duration: '05:10',
-        thumbnail: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
-      }
+        thumbnailPath: '/Wedding/Zeel/Wedding/DSC02022.jpg.jpeg',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+      }),
     ],
     images: [
-      {
-        id: 'w-i1',
-        title: 'The Crimson Solitude',
-        caption: 'Handcrafted bridal lehenga detail in morning window light',
-        src: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'w-i2',
-        title: 'The Royal Procession',
-        caption: 'Groom royal entrance with traditional turban and emerald jewels',
-        src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'w-i3',
-        title: 'Under the Floral Canopy',
-        caption: 'Sacred mandap adorned with jasmine and lotus blossoms',
-        src: 'https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'w-i4',
-        title: 'The Golden Embrace',
-        caption: 'Post-ceremony couple portrait during sunset golden hour',
-        src: 'https://images.unsplash.com/photo-1537633552985-df8429e8048b?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'w-i5',
-        title: 'Heirloom & Henna',
-        caption: 'Macro study of bridal mehndi and antique gold kadas',
-        src: 'https://images.unsplash.com/photo-1544078751-58fee2d8a03b?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
-      },
-      {
-        id: 'w-i6',
-        title: 'Seven Vows around the Flame',
-        caption: 'The sacred saat phere around the holy agni',
-        src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'w-i7',
-        title: 'Flower Rain of Blessings',
-        caption: 'Elders showering rose petals upon the newlyweds',
-        src: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'w-i8',
-        title: 'A Shared Whisper',
-        caption: 'Intimate candid moment between the couple before reception dinner',
-        src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      }
-    ]
+      photoItem('w-i1', 'Sacred Silhouette', 'Backlit bridal veil and mirror reflection on polished stone', '/Wedding/Zeel/Wedding/03 Final Post/04.jpeg', 'portrait'),
+      photoItem('w-i2', 'Emerald & Crimson Grace', 'Close-up bridal portrait showcasing kundan & emerald heirlooms', '/Wedding/Zeel/Wedding/DSC01920.jpg.jpeg', 'portrait'),
+      photoItem('w-i3', 'Under the Palm Canopy', 'Prince & bride sharing a quiet smile amidst sunlit gardens', '/Wedding/Prince/DSC01749 copy.jpg', 'portrait'),
+      photoItem('w-i4', 'Behind the Mirror', 'Candid glimpse of the couple framed through dressing room reflections', '/Wedding/Zeel/Wedding/DSC02084.jpg.jpeg', 'landscape'),
+      photoItem('w-i5', 'Royal Ascent', 'Crimson embroidered bridal lehenga cascading down dark architectural stairs', '/Wedding/Zeel/Wedding/DSC02109.jpg.jpeg', 'portrait'),
+      photoItem('w-i6', 'The Floral Mandap', 'Newlyweds raising clasped hands beneath hanging jasmine garlands', '/Wedding/Zeel/03/IMG_1793.JPEG', 'portrait'),
+      photoItem('w-i7', 'Palm Garden Groom', 'Groom portrait framed against lush tropical palms', '/Wedding/Prince/DSC01688 copy.jpg', 'landscape'),
+      photoItem('w-i8', 'A Tender Kiss', 'Groom gently kissing the bride’s hand beside sheer morning drapes', '/Wedding/Zeel/Wedding/DSC02022.jpg.jpeg', 'portrait'),
+      photoItem('w-i9', 'Before the Royal Canvas', 'Bridal portrait seated beneath the twin-horse heritage painting', '/Wedding/Zeel/Wedding/DSC01870.jpg.jpeg', 'portrait'),
+      photoItem('w-i10', 'Timeless Monochrome', 'Black and white editorial study of quiet affection', '/Wedding/Zeel/Wedding/03 Final Post/06.jpeg', 'portrait'),
+      photoItem('w-i11', 'Royal Regalia', 'Bride and groom standing side by side in ivory sherwani and crimson silk', '/Wedding/Zeel/Wedding/DSC02015.jpg.jpeg', 'portrait'),
+      photoItem('w-i12', 'Mother’s Warm Embrace', 'Heartfelt emotional moment between mother and bride', '/Wedding/Zeel/Wedding/Final/005.jpg.jpeg', 'portrait'),
+      photoItem('w-i13', 'Red Archway Lounge', 'Relaxed editorial portrait after the ceremony celebrations', '/Wedding/Zeel/Wedding/Final/020.jpg.jpeg', 'portrait'),
+      photoItem('w-i14', 'Sherwani Craftsmanship', 'Editorial detail study of embroidered ivory cuffs and classic footwear', '/Wedding/Prince/DSC01709 copy.jpg', 'portrait'),
+      photoItem('w-i15', 'Garden Pavilion Vows', 'Couple framed beneath warm wooden rafters and garden greenery', '/Wedding/Prince/DSC01713 copy.jpg', 'portrait'),
+      photoItem('w-i16', 'Whisper Under the Trees', 'Soft dappled light across the couple’s foreheads', '/Wedding/Prince/DSC01718 copy.jpg', 'portrait'),
+      photoItem('w-i17', 'Walk in the Palms', 'Bride and groom walking together down the garden path', '/Wedding/Prince/DSC01721 copy.jpg', 'portrait'),
+      photoItem('w-i18', 'Groom’s Solitude', 'Poised portrait amidst shaded garden foliage', '/Wedding/Prince/DSC01687 copy.jpg', 'portrait'),
+      photoItem('w-i19', 'Avenue Entrance', 'Groom striding along the tree-lined stone pathway', '/Wedding/Prince/DSC01702 copy.jpg', 'portrait'),
+      photoItem('w-i20', 'Golden Laughs', 'Candid laughter beneath sunlit garden branches', '/Wedding/Prince/DSC01806 copy.jpg', 'portrait'),
+      photoItem('w-i21', 'Side by Side', 'Warm portrait amidst lush courtyard palms', '/Wedding/Prince/DSC01816 copy.jpg', 'portrait'),
+      photoItem('w-i22', 'Courtyard Embrace', 'Wide-frame portrait along the terracotta garden steps', '/Wedding/Prince/DSC01842 copy.jpg', 'portrait'),
+      photoItem('w-i23', 'Morning Window Light', 'Full-length bridal portrait beside sheer sunlit curtains', '/Wedding/Zeel/Wedding/DSC01755.jpg.jpeg', 'portrait'),
+      photoItem('w-i24', 'Velvet & Zari', 'Seated bridal study capturing intricate skirt embroidery', '/Wedding/Zeel/Wedding/DSC01954.jpg.jpeg', 'portrait'),
+      photoItem('w-i25', 'Serene Together', 'Bride resting gently against groom’s shoulder', '/Wedding/Zeel/Wedding/DSC02062.jpg.jpeg', 'portrait'),
+      photoItem('w-i26', 'Joyful Veil Lift', 'Playful moment adjusting the bridal odhni', '/Wedding/Zeel/Wedding/DSC02068.jpg.jpeg', 'portrait'),
+      photoItem('w-i27', 'Close to the Heart', 'Intimate couple embrace in front of the heritage painting', '/Wedding/Zeel/Wedding/DSC02130.jpg.jpeg', 'portrait'),
+      photoItem('w-i28', 'Veiled Glance', 'Intimate close-up through sheer crimson bridal tulle', '/Wedding/Zeel/03/DSC02795.jpg.jpeg', 'portrait'),
+      photoItem('w-i29', 'Pearl & Ivory Grace', 'Minimalist morning ceremony portrait in hand-beaded ivory', '/Wedding/Zeel/Haldi Post/002.jpg', 'portrait'),
+      photoItem('w-i30', 'Stairway Serenity', 'Pre-ritual portrait seated along sunlit modern steps', '/Wedding/Zeel/Haldi Post/003.jpg', 'portrait'),
+      photoItem('w-i31', 'Silk & Sunshine — I', 'Bridal portrait in rose-gold silk saree by tall windows', '/Wedding/Zeel/03/DSC00246.jpg.jpeg', 'portrait'),
+      photoItem('w-i32', 'Silk & Sunshine — II', 'Graceful front portrait celebrating traditional gold jewelry', '/Wedding/Zeel/03/DSC00248.jpg.jpeg', 'portrait'),
+      photoItem('w-i33', 'Silk & Sunshine — III', 'Over-the-shoulder bridal profile in morning light', '/Wedding/Zeel/03/DSC00250.jpg.jpeg', 'portrait'),
+      photoItem('w-i34', 'Monochrome Poise — I', 'Classic black and white bridal profile', '/Wedding/Zeel/03/DSC00253.jpg.jpeg', 'portrait'),
+      photoItem('w-i35', 'Monochrome Poise — II', 'Artistic monochrome frame capturing floral hair braid', '/Wedding/Zeel/03/DSC00254.jpg.jpeg', 'portrait'),
+      photoItem('w-i36', 'Grace in Profile', 'Side-lit bridal silhouette beside flowing white curtains', '/Wedding/Zeel/03/DSC00255.jpg.jpeg', 'portrait'),
+      photoItem('w-i37', 'Radiant Smile', 'Close-up portrait highlighting bridal glow and bangles', '/Wedding/Zeel/03/DSC00258.jpg.jpeg', 'portrait'),
+      photoItem('w-i38', 'Window Reverie', 'Poised bridal stance in soft morning daylight', '/Wedding/Zeel/03/DSC00261.jpg.jpeg', 'portrait'),
+      photoItem('w-i39', 'Timeless Joy (B&W)', 'Monochrome study of genuine bridal happiness', '/Wedding/Zeel/03/DSC00263.jpg.jpeg', 'portrait'),
+      photoItem('w-i40', 'Heirloom Bangles', 'Traditional silk saree folds and handcrafted gold ornaments', '/Wedding/Zeel/03/DSC00265.jpg.jpeg', 'portrait'),
+      photoItem('w-i41', 'Gentle Reflection', 'Candid downward gaze with warm floral highlights', '/Wedding/Zeel/03/DSC00271.jpg.jpeg', 'portrait'),
+      photoItem('w-i42', 'Quiet Elegance', 'Detailed portrait of bridal tikka and necklace layering', '/Wedding/Zeel/03/DSC00272.jpg.jpeg', 'portrait'),
+      photoItem('w-i43', 'Full Saree Silhouette', 'Full-length study of Kanjeevaram weave in window light', '/Wedding/Zeel/03/DSC00274.jpg.jpeg', 'portrait'),
+      photoItem('w-i44', 'Henna & Smile', 'Close portrait framing delicate mehndi patterns', '/Wedding/Zeel/03/DSC00276.jpg.jpeg', 'portrait'),
+      photoItem('w-i45', 'Playful Tradition', 'Lighthearted candid moment before wedding festivities', '/Wedding/Zeel/03/DSC00279.jpg.jpeg', 'portrait'),
+      photoItem('w-i46', 'Golden Glow', 'Warm bridal portrait bathed in natural daylight', '/Wedding/Zeel/03/DSC00280.jpg.jpeg', 'portrait'),
+    ],
   },
   {
     id: 'baby-shower',
     slug: 'baby-shower',
     name: 'Baby Shower',
     shortTitle: 'Baby Shower',
-    title: 'Baby Shower & Maternity Moments',
-    tagline: 'Gentle beginnings, glowing motherhood, and the warmth of a family welcoming new life.',
-    badge: 'MATERNITY & BLESSINGS',
-    coverImage: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?q=80&w=1200&auto=format&fit=crop',
+    title: 'Baby Shower & Maternity',
+    tagline: 'Gentle maternity portraits and warm family celebrations welcoming a new arrival.',
+    badge: 'Maternity & Family',
+    coverImage: babyShowerCover.thumbSrc,
+    coverWidth: babyShowerCover.width,
+    coverHeight: babyShowerCover.height,
     videos: [
-      {
+      videoItem({
         id: 'b-v1',
-        title: 'Aditi’s Godh Bharai — A Ceremony of Love',
-        subtitle: 'Traditional Blessings & Green Bangles',
-        tag: 'Godh Bharai Film',
+        title: 'Dr. Arpita — Anticipation at Dawn',
+        subtitle: 'Misty Morning Maternity Story · Forest Trails',
+        tag: 'Maternity Film',
         duration: '02:40',
-        thumbnail: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?q=80&w=1200&auto=format&fit=crop',
+        thumbnailPath: '/Baby Shower/Dr Arpita Maternity/08.jpg',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyBlazes.mp4',
-        featured: true
-      },
-      {
+        featured: true,
+      }),
+      videoItem({
         id: 'b-v2',
-        title: 'A New Chapter Begins — Pastel Garden Shower',
-        subtitle: 'Outdoor Brunch & Laughter with Loved Ones',
+        title: 'Waiting For Little Footsteps — Garden Picnic',
+        subtitle: 'Warm Family Moments & Cozy Storytelling',
         tag: 'Celebration Film',
         duration: '03:15',
-        thumbnail: 'https://images.unsplash.com/photo-1544126592-807ade215a0f?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4'
-      },
-      {
+        thumbnailPath: '/Baby Shower/Dr Arpita Maternity/06.jpg',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4',
+      }),
+      videoItem({
         id: 'b-v3',
-        title: 'Motherhood In Bloom — Studio Portraiture',
+        title: 'Motherhood In Bloom — Golden Backlight',
         subtitle: 'Fine Art Maternity Video Portrait',
         tag: 'Studio Highlight',
         duration: '01:55',
-        thumbnail: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4'
-      }
+        thumbnailPath: '/Baby Shower/Dr Arpita Maternity/02.jpg',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WhatCarCanYouGetForAGrand.mp4',
+      }),
     ],
     images: [
-      {
-        id: 'b-i1',
-        title: 'The Maternal Radiance',
-        caption: 'Fine art maternity portrait bathed in soft studio backlight',
-        src: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'b-i2',
-        title: 'Together in Anticipation',
-        caption: 'Parents-to-be holding hands over the baby bump',
-        src: 'https://images.unsplash.com/photo-1544126592-807ade215a0f?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
-      },
-      {
-        id: 'b-i3',
-        title: 'Traditional Yellow Turmeric Ritual',
-        caption: 'Elders applying sacred kumkum and haldi blessings',
-        src: 'https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'b-i4',
-        title: 'Pastel Garden Dream',
-        caption: 'Floral cradle and delicate bohemian party decor',
-        src: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'b-i5',
-        title: 'Laughter Among Sisters',
-        caption: 'Joyous family smiles during the godh bharai games',
-        src: 'https://images.unsplash.com/photo-1492725764893-90b379c2b6e7?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'b-i6',
-        title: 'Generations of Love',
-        caption: 'Grandmother touching the bump with ancestral blessings',
-        src: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'b-i7',
-        title: 'First Footsteps',
-        caption: 'Handmade wool baby booties and vintage keepsake box',
-        src: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
-      },
-      {
-        id: 'b-i8',
-        title: 'Sunlit Motherhood',
-        caption: 'Natural golden light outdoor maternity portrait in botanical gardens',
-        src: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      }
-    ]
+      photoItem('b-i1', 'Winds of Motherhood', 'Powder-blue flowing gown catching the morning forest breeze', '/Baby Shower/Dr Arpita Maternity/04.jpg', 'portrait'),
+      photoItem('b-i2', 'Golden Backlight Profile', 'Warm morning sunbeams illuminating glowing motherhood', '/Baby Shower/Dr Arpita Maternity/02.jpg', 'portrait'),
+      photoItem('b-i3', 'Close to You', 'Tender portrait of parents-to-be sharing a joyful smile', '/Baby Shower/Dr Arpita Maternity/07.jpg', 'portrait'),
+      photoItem('b-i4', 'Misty Horizon Promise', 'Couple cradling the baby bump against golden morning mist', '/Baby Shower/Dr Arpita Maternity/08.jpg', 'portrait'),
+      photoItem('b-i5', 'Quiet Woodland Light', 'Serene maternity portrait beneath dappled woodland shade', '/Baby Shower/Dr Arpita Maternity/01.jpg', 'portrait'),
+      photoItem('b-i6', 'Avenue of Tall Trees', 'Full-length silhouette framed along the sunlit forest road', '/Baby Shower/Dr Arpita Maternity/03.jpg', 'portrait'),
+      photoItem('b-i7', 'Walking Into Tomorrow', 'Couple standing hand in hand under towering eucalyptus trees', '/Baby Shower/Dr Arpita Maternity/05.jpg', 'portrait'),
+      photoItem('b-i8', 'The Woodland Picnic', 'Cozy picnic blanket setup with plush companions in the woods', '/Baby Shower/Dr Arpita Maternity/06.jpg', 'portrait'),
+      photoItem('b-i9', 'Foreheads & Warmth', 'Intimate morning glow celebrating new beginnings together', '/Baby Shower/Dr Arpita Maternity/09.jpg', 'portrait'),
+      photoItem('b-i10', 'Listening for the Heartbeat', 'Doctor dad listening gently with his stethoscope during the shoot', '/Baby Shower/Dr Arpita Maternity/10.jpg', 'portrait'),
+    ],
   },
   {
     id: 'commercial',
     slug: 'commercial',
     name: 'Commercial',
     shortTitle: 'Commercial',
-    title: 'Commercial & Editorial Campaigns',
-    tagline: 'Precision lighting, bold artistic vision, and high-impact visual storytelling for visionary brands.',
-    badge: 'EDITORIAL & BRAND FILMS',
-    coverImage: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop',
+    title: 'Commercial & Editorial Work',
+    tagline: 'Clean product studies, architecture, and editorial campaign photography.',
+    badge: 'Commercial & Editorial',
+    coverImage: 'https://images.unsplash.com/photo-1485230405346-71acb9518d9c?q=84&w=900&auto=format&fit=crop&fm=webp',
+    coverWidth: 900,
+    coverHeight: 1125,
     videos: [
       {
         id: 'c-v1',
@@ -226,9 +249,11 @@ export const categories = [
         subtitle: 'Precision Timepiece Commercial Campaign',
         tag: 'Commercial Film',
         duration: '01:20',
-        thumbnail: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1200&auto=format&fit=crop',
+        thumbnail: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=84&w=900&auto=format&fit=crop&fm=webp',
+        thumbWidth: 900,
+        thumbHeight: 600,
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4',
-        featured: true
+        featured: true,
       },
       {
         id: 'c-v2',
@@ -236,8 +261,10 @@ export const categories = [
         subtitle: 'Monochrome Fashion Editorial Campaign',
         tag: 'Fashion Reel',
         duration: '02:15',
-        thumbnail: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4'
+        thumbnail: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=84&w=900&auto=format&fit=crop&fm=webp',
+        thumbWidth: 900,
+        thumbHeight: 600,
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
       },
       {
         id: 'c-v3',
@@ -245,171 +272,237 @@ export const categories = [
         subtitle: 'Fragrance Campaign & Water Refraction',
         tag: 'Product Commercial',
         duration: '01:45',
-        thumbnail: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-      }
+        thumbnail: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=84&w=900&auto=format&fit=crop&fm=webp',
+        thumbWidth: 900,
+        thumbHeight: 600,
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      },
     ],
     images: [
       {
         id: 'c-i1',
         title: 'Avant-Garde Silhouette',
         caption: 'High-fashion editorial lighting for international designer showcase',
-        src: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
+        src: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 1125,
+        fullWidth: 1800,
+        fullHeight: 2250,
+        aspect: 'portrait',
       },
       {
         id: 'c-i2',
         title: 'The Minimalist Chronograph',
         caption: 'High-precision studio tabletop lighting for luxury watch brand',
-        src: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
+        src: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 900,
+        fullWidth: 1800,
+        fullHeight: 1800,
+        aspect: 'square',
       },
       {
         id: 'c-i3',
         title: 'Crystalline Perfume Flask',
         caption: 'Refraction and fluid caustic lighting on bespoke fragrance bottle',
-        src: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
+        src: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 1125,
+        fullWidth: 1800,
+        fullHeight: 2250,
+        aspect: 'portrait',
       },
       {
         id: 'c-i4',
         title: 'Architectural Geometric Form',
         caption: 'Commercial architecture interior portfolio for urban developer',
-        src: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
+        src: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 600,
+        fullWidth: 1800,
+        fullHeight: 1200,
+        aspect: 'landscape',
       },
       {
         id: 'c-i5',
         title: 'Sculptural Footwear Studio',
         caption: 'Monochrome athletic luxury campaign showcasing dynamic leather contours',
-        src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
+        src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 600,
+        fullWidth: 1800,
+        fullHeight: 1200,
+        aspect: 'landscape',
       },
       {
         id: 'c-i6',
         title: 'Handcrafted Organic Ceramics',
         caption: 'Natural earth tone catalog imagery for artisanal home design house',
-        src: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
+        src: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 900,
+        fullWidth: 1800,
+        fullHeight: 1800,
+        aspect: 'square',
       },
       {
         id: 'c-i7',
         title: 'Monochrome Editorial Study',
         caption: 'Bold directional contrast highlighting textured couture fabric',
-        src: 'https://images.unsplash.com/photo-1485230405346-71acb9518d9c?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
+        src: 'https://images.unsplash.com/photo-1485230405346-71acb9518d9c?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1485230405346-71acb9518d9c?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 1125,
+        fullWidth: 1800,
+        fullHeight: 2250,
+        aspect: 'portrait',
       },
       {
         id: 'c-i8',
         title: 'Optical Eyewear Campaign',
         caption: 'Clean studio framing and razor-sharp reflection on titanium frames',
-        src: 'https://images.unsplash.com/photo-1508296695146-257a814070b4?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      }
-    ]
+        src: 'https://images.unsplash.com/photo-1508296695146-257a814070b4?q=84&w=900&auto=format&fit=crop&fm=webp',
+        fullSrc: 'https://images.unsplash.com/photo-1508296695146-257a814070b4?q=88&w=1800&auto=format&fit=crop&fm=webp',
+        width: 900,
+        height: 600,
+        fullWidth: 1800,
+        fullHeight: 1200,
+        aspect: 'landscape',
+      },
+    ],
   },
   {
     id: 'pre-wedding',
     slug: 'pre-wedding',
     name: 'Pre-Wedding',
     shortTitle: 'Pre-Wedding',
-    title: 'Pre-Wedding Cinematic Stories',
-    tagline: 'Intimate chemistry, sun-drenched landscapes, and the cinematic prelude to your forever.',
-    badge: 'LOVE STORIES & ESCAPES',
-    coverImage: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=1200&auto=format&fit=crop',
+    title: 'Pre-Wedding Portraits',
+    tagline: 'Relaxed portrait sessions across heritage architecture, open fields, and natural light.',
+    badge: 'Pre-Wedding',
+    coverImage: preWeddingCover.thumbSrc,
+    coverWidth: preWeddingCover.width,
+    coverHeight: preWeddingCover.height,
     videos: [
-      {
+      videoItem({
         id: 'p-v1',
-        title: 'Lost in Udaipur — Sameer & Tanvi',
-        subtitle: 'Palace Archways & Lake Pichola Dusk',
+        title: 'Golden Horizon — Yash & Mahek',
+        subtitle: 'Meadow Silhouettes, Equestrian Trails & Heritage Temples',
         tag: 'Story Film',
         duration: '03:20',
-        thumbnail: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=1200&auto=format&fit=crop',
+        thumbnailPath: '/Pre-wedding/YAsh mahek/DSC01301 copy.jpg',
         videoUrl: '/cinematic-hero.mp4',
-        featured: true
-      },
-      {
+        featured: true,
+      }),
+      videoItem({
         id: 'p-v2',
-        title: 'Dusk on the Golden Dunes — Vivaan & Diya',
-        subtitle: 'Desert Silhouettes & Flying Chiffon',
+        title: 'Classic Drive & Cascades — Dhruvil & Nancy',
+        subtitle: 'Vintage Convertible, Mountain Hills & Hidden Waterfalls',
         tag: 'Destination Teaser',
         duration: '02:45',
-        thumbnail: 'https://images.unsplash.com/photo-1529636798458-92182e662485?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackSeeTheWorld.mp4'
-      },
-      {
+        thumbnailPath: '/Pre-wedding/Dhruvil Shah/01.jpg',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackSeeTheWorld.mp4',
+      }),
+      videoItem({
         id: 'p-v3',
-        title: 'Coastal Romance — Sahil & Nikita',
-        subtitle: 'Ocean Spray & Cliffside Embrace',
+        title: 'Whispers in the Tall Grass — Vijay & Urvi',
+        subtitle: 'Pampas Meadows & Vintage Film Cameras',
         tag: 'Cinematic Reel',
         duration: '04:05',
-        thumbnail: 'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?q=80&w=1200&auto=format&fit=crop',
-        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4'
-      }
+        thumbnailPath: '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00788 copy.jpg',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4',
+      }),
     ],
     images: [
-      {
-        id: 'p-i1',
-        title: 'The Mountain Solitude',
-        caption: 'Couple embracing on a mist-covered cliff at golden sunrise',
-        src: 'https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'p-i2',
-        title: 'The Tides of Romance',
-        caption: 'Ocean waves lapping at their feet during dramatic low tide sunset',
-        src: 'https://images.unsplash.com/photo-1469371670807-013ccf25f16a?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'p-i3',
-        title: 'Desert Wind & Velvet',
-        caption: 'Flowing crimson train across the wind-sculpted sand dunes',
-        src: 'https://images.unsplash.com/photo-1529636798458-92182e662485?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'p-i4',
-        title: 'Heritage Palace Archway',
-        caption: 'Intricate marble carvings framing the couple in romantic candlelight',
-        src: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
-      },
-      {
-        id: 'p-i5',
-        title: 'Golden Fields of Mustard',
-        caption: 'Candid smiles running through sunlit countryside meadows',
-        src: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      },
-      {
-        id: 'p-i6',
-        title: 'Old Town Cobblestones',
-        caption: 'Vintage scooter and laughter in the narrow historic blue city streets',
-        src: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'portrait'
-      },
-      {
-        id: 'p-i7',
-        title: 'Campfire by the Lake',
-        caption: 'A cozy twilight moment wrapped in cashmere wool blankets',
-        src: 'https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'square'
-      },
-      {
-        id: 'p-i8',
-        title: 'Monsoon Magic',
-        caption: 'Reflections on wet pavement under a shared black umbrella',
-        src: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=1400&auto=format&fit=crop',
-        aspect: 'landscape'
-      }
-    ]
-  }
+      photoItem('p-i1', 'Golden Sunset Silhouette', 'Warm amber dusk framing Yash & Mahek over open fields', '/Pre-wedding/YAsh mahek/DSC01301 copy.jpg', 'landscape'),
+      photoItem('p-i2', 'Winds of Forever', 'Flowing white chiffon drape dancing across sunlit mountain ridges', '/Pre-wedding/Dhruvil Shah/02/07.jpg', 'landscape'),
+      photoItem('p-i3', 'Meadow Reverie', 'Vijay & Urvi in sunlit wild pampas grass fields', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00840 copy.jpg', 'landscape'),
+      photoItem('p-i4', 'Classic Convertible Romance', 'Dhruvil & Nancy framed inside a vintage crimson roadster', '/Pre-wedding/Dhruvil Shah/01.jpg', 'landscape'),
+      photoItem('p-i5', 'Joyful Archway Lift', 'Carved sandstone temple arches glowing in golden hour', '/Pre-wedding/YAsh mahek/DSC00716 copy.jpg', 'portrait'),
+      photoItem('p-i6', 'Promise at Fingertips', 'Intimate close-up of clasped hands against carved stone balustrades', '/Pre-wedding/YAsh mahek/Edited/DSC00613 copy.jpg', 'landscape'),
+      photoItem('p-i7', 'Crimson Dress & Roadster', 'Editorial standing portrait beside the vintage convertible', '/Pre-wedding/Dhruvil Shah/02.jpg', 'portrait'),
+      photoItem('p-i8', 'Under Open Blue Skies', 'Minimalist wide shot leaning on the classic car against clear skies', '/Pre-wedding/Dhruvil Shah/03.jpg', 'landscape'),
+      photoItem('p-i9', 'Through the Vintage Lens', 'Urvi capturing Vijay with an analog film camera in the meadow', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00803 copy.jpg', 'portrait'),
+      photoItem('p-i10', 'Sacred Temple Blessing', 'Couple seated together beneath sculpted heritage stone arches', '/Pre-wedding/YAsh mahek/Edited/DSC00507 copy.jpg', 'portrait'),
+      photoItem('p-i11', 'Cascade Serenity', 'Mountain waterfall mist framing a tender lakeside embrace', '/Pre-wedding/Dhruvil Shah/01/002.jpg', 'portrait'),
+      photoItem('p-i12', 'Standing in the Rapids', 'Full-length frame nestled within emerald waterfall pools', '/Pre-wedding/Dhruvil Shah/01/004.jpg', 'portrait'),
+      photoItem('p-i13', 'Water Splash Joy', 'Playful candid splash in cool mountain waters', '/Pre-wedding/Dhruvil Shah/01/02.jpg', 'landscape'),
+      photoItem('p-i14', 'Wilderness Falls', 'Scenic wide landscape of cascading woodland waterfalls', '/Pre-wedding/Dhruvil Shah/01/03.jpg', 'landscape'),
+      photoItem('p-i15', 'Waterside Quietude', 'Soft golden light across rock ledges and flowing streams', '/Pre-wedding/Dhruvil Shah/01/04.jpg', 'portrait'),
+      photoItem('p-i16', 'Together by the Falls', 'Standing framed between rocky cascades and lush green hills', '/Pre-wedding/Dhruvil Shah/01/05.jpg', 'portrait'),
+      photoItem('p-i17', 'Monochrome Horizon', 'Black and white editorial frame beside the vintage convertible', '/Pre-wedding/Dhruvil Shah/02/04.jpg', 'portrait'),
+      photoItem('p-i18', 'Countryside Trail', 'Hand-in-hand walk along open mountain pastures', '/Pre-wedding/Dhruvil Shah/02/05.jpg', 'landscape'),
+      photoItem('p-i19', 'The Winding Valley', 'Minimalist distant landscape framed by rolling mountain peaks', '/Pre-wedding/Dhruvil Shah/02/06.jpg', 'landscape'),
+      photoItem('p-i20', 'Summit Perspective', 'Golden afternoon sunlight across high hillside terrain', '/Pre-wedding/Dhruvil Shah/02/08.jpg', 'landscape'),
+      photoItem('p-i21', 'Twilight Courtyard', 'Evening architectural portrait in warm palace courtyard light', '/Pre-wedding/Dhruvil Shah/03/_Y1A4076 copy.jpg', 'portrait'),
+      photoItem('p-i22', 'Steps in Shadow & Gold', 'Full-length evening celebration portrait on marble stairs', '/Pre-wedding/Dhruvil Shah/03/_Y1A4083 copy.jpg', 'portrait'),
+      photoItem('p-i23', 'White Stallion & Tall Grass', 'Equestrian pre-wedding frame in golden countryside reeds', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00767 copy.jpg', 'portrait'),
+      photoItem('p-i24', 'Stroll Through Reeds', 'Wide editorial frame walking through tall wild grass', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00788 copy.jpg', 'landscape'),
+      photoItem('p-i25', 'Warm Embrace in Grass', 'Candid smiles amidst sun-bleached plumes', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00824 copy.jpg', 'portrait'),
+      photoItem('p-i26', 'Soft Afternoon Glow', 'Standing portrait wrapped in quiet affection', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00827 copy.jpg', 'portrait'),
+      photoItem('p-i27', 'Canopy Avenue', 'Wide-angle avenue framed beneath overarching green trees', '/Pre-wedding/YAsh mahek/DSC01186 copy.jpg', 'portrait'),
+      photoItem('p-i28', 'Equestrian Morning', 'Yash riding along misty tree-lined country road with Mahek', '/Pre-wedding/YAsh mahek/DSC01226 copy.jpg', 'landscape'),
+      photoItem('p-i29', 'Beside the White Horse', 'Couple standing close together along the woodland road', '/Pre-wedding/YAsh mahek/DSC01236 copy.jpg', 'landscape'),
+      photoItem('p-i30', 'Quiet Meadow', 'Resting together in tall emerald meadow grass', '/Pre-wedding/YAsh mahek/DSC01278 copy.jpg', 'landscape'),
+      photoItem('p-i31', 'Crimson & Charcoal in Field', 'Editorial fashion contrast surrounded by high grass', '/Pre-wedding/YAsh mahek/DSC01284.png', 'portrait'),
+      photoItem('p-i32', 'Wind in the Field', 'Soft natural embrace at golden dusk', '/Pre-wedding/YAsh mahek/DSC01292 copy.jpg', 'landscape'),
+      photoItem('p-i33', 'Laughter in Black & Red', 'Playful candid walk amidst lush green reeds', '/Pre-wedding/YAsh mahek/DSC01306 copy.jpg', 'landscape'),
+      photoItem('p-i34', 'Cloaked in Shadows', 'Moody minimalist portrait highlighting interlocked fingers', '/Pre-wedding/YAsh mahek/DSC01344 copy.jpg', 'landscape'),
+      photoItem('p-i35', 'Close Portrait in Dusk', 'Serene closed-eye embrace in soft evening twilight', '/Pre-wedding/YAsh mahek/DSC01355 copy.jpg', 'portrait'),
+      photoItem('p-i36', 'Temple Walk — Arrival', 'Walking side by side down the heritage garden walkway', '/Pre-wedding/YAsh mahek/Edited/DSC00459 copy.jpg', 'landscape'),
+      photoItem('p-i37', 'Framing Through Blossoms', 'Foreground floral bokeh softening the temple approach', '/Pre-wedding/YAsh mahek/Edited/DSC00484 copy.jpg', 'landscape'),
+      photoItem('p-i38', 'In Silent Prayer', 'Couple standing in devotion within carved stone pillars', '/Pre-wedding/YAsh mahek/Edited/DSC00511 copy.jpg', 'landscape'),
+      photoItem('p-i39', 'Folded Hands & Smiles', 'Over-the-shoulder portrait inside sunlit sandstone colonnade', '/Pre-wedding/YAsh mahek/Edited/DSC00522-2 copy.jpg', 'landscape'),
+      photoItem('p-i40', 'Sacred Abhishekam', 'Vertical temple ritual frame bathed in warm incense light', '/Pre-wedding/YAsh mahek/Edited/DSC00529 copy.jpg', 'portrait'),
+      photoItem('p-i41', 'Balcony Conversation', 'Gazing warmly across the carved stone veranda', '/Pre-wedding/YAsh mahek/Edited/DSC00569 copy.jpg', 'portrait'),
+      photoItem('p-i42', 'Sandstone Pillars', 'Centered royal architectural portrait under temple arches', '/Pre-wedding/YAsh mahek/Edited/DSC00588 copy.jpg', 'portrait'),
+      photoItem('p-i43', 'Resting on Marble Steps', 'Relaxed candid laughter along the terrace balustrade', '/Pre-wedding/YAsh mahek/Edited/DSC00641 copy.jpg', 'landscape'),
+      photoItem('p-i44', 'Overhead Serenity', 'Top-down editorial composition surrounded by rose petals', '/Pre-wedding/YAsh mahek/Edited/DSC00651 copy.jpg', 'landscape'),
+      photoItem('p-i45', 'Looking Up Together', 'Joyful high-angle portrait in crimson and ivory silk', '/Pre-wedding/YAsh mahek/Edited/DSC00659 copy.jpg', 'portrait'),
+      photoItem('p-i46', 'Architecture of Love', 'Full-height palace facade showcasing intricate stone relief', '/Pre-wedding/YAsh mahek/Edited/DSC00679 copy.jpg', 'portrait'),
+      photoItem('p-i47', 'Depth of Field', 'Sharp foreground portrait with bride framed softly behind', '/Pre-wedding/YAsh mahek/Edited/DSC00680 copy.jpg', 'landscape'),
+      photoItem('p-i48', 'Mandapam Steps', 'Warm golden light across temple staircase architecture', '/Pre-wedding/YAsh mahek/Edited/DSC00691 copy.jpg', 'portrait'),
+      photoItem('p-i49', 'Motion & Hemline', 'Flowing silk drape in motion over textured stone tiles', '/Pre-wedding/YAsh mahek/Edited/DSC00722 copy.jpg', 'landscape'),
+      photoItem('p-i50', 'Hidden Sunflowers', 'Sunflowers tucked playfully behind the back in pastel cream', '/Pre-wedding/YASH INSTA POST/POST 1/DSC01757.jpg', 'portrait'),
+      photoItem('p-i51', 'Garden Surprise', 'Stepping forward through lush botanical pathways', '/Pre-wedding/YASH INSTA POST/POST 1/DSC01758.jpg', 'portrait'),
+      photoItem('p-i52', 'Bouquet of Sunshine', 'Close portrait holding bright golden sunflowers', '/Pre-wedding/YASH INSTA POST/POST 1/DSC01799.jpg', 'portrait'),
+      photoItem('p-i53', 'Warm Embrace in Yellow', 'Joyful hug framed by dappled canopy light', '/Pre-wedding/YASH INSTA POST/POST 2/DSC01892.jpg', 'portrait'),
+      photoItem('p-i54', 'Quiet Forest Stillness', 'Resting gently beside towering tropical leaves', '/Pre-wedding/YASH INSTA POST/POST 2/DSC01905.jpg', 'portrait'),
+      photoItem('p-i55', 'Playful Bouquet', 'Candid smile beneath woodland arches', '/Pre-wedding/YASH INSTA POST/POST 2/DSC01931.jpg', 'portrait'),
+      photoItem('p-i56', 'Kiss on the Hand', 'Wide garden scene bathed in fresh morning greenery', '/Pre-wedding/YASH INSTA POST/POST 2/DSC01937.jpg', 'landscape'),
+      photoItem('p-i57', 'Beneath the Ancient Trunk', 'Intimate embrace resting against gnarled woodland trees', '/Pre-wedding/YASH INSTA POST/POST 2/DSC01941.jpg', 'portrait'),
+      photoItem('p-i58', 'Shared Gaze', 'Full-length frame along the sunlit forest clearing', '/Pre-wedding/YASH INSTA POST/POST 2/DSC01948.jpg', 'portrait'),
+      photoItem('p-i59', 'Golden Petals Detail', 'Macro study of sunlit yellow linen and fresh blooms', '/Pre-wedding/YASH INSTA POST/POST 3/DSC01792.jpg', 'portrait'),
+      photoItem('p-i60', 'Woodland Muse', 'Solo garden portrait framed by lush green foliage', '/Pre-wedding/YASH INSTA POST/POST 3/DSC01803.jpg', 'portrait'),
+      photoItem('p-i61', 'Quiet Devotion', 'Tender close-up wrapped in pastel sunshine tones', '/Pre-wedding/YASH INSTA POST/POST 3/DSC01821.jpg', 'portrait'),
+      photoItem('p-i62', 'Radiant Bloom', 'Smiling portrait with sunflower bouquet in garden shade', '/Pre-wedding/YASH INSTA POST/POST 4/DSC01797.jpg', 'portrait'),
+      photoItem('p-i63', 'Sunlit Garden Trail', 'Landscape portrait bathed in soft filtered sunlight', '/Pre-wedding/YASH INSTA POST/POST 4/DSC01798.jpg', 'landscape'),
+      photoItem('p-i64', 'Walking Ahead Together', 'From-behind frame holding hands down the leafy path', '/Pre-wedding/YASH INSTA POST/POST 4/DSC01819.jpg', 'portrait'),
+      photoItem('p-i65', 'Reaching Through Light', 'Hands meeting gently against blurred green canopy', '/Pre-wedding/YASH INSTA POST/POST 4/DSC01849.jpg', 'portrait'),
+      photoItem('p-i66', 'Over-the-Shoulder Joy', 'Bright laughter framed through soft foreground leaves', '/Pre-wedding/YASH INSTA POST/POST 4/DSC01885.jpg', 'portrait'),
+      photoItem('p-i67', 'Framed in Foliage', 'Warm embrace peeking through natural botanical framing', '/Pre-wedding/YASH INSTA POST/POST 4/DSC01887.jpg', 'portrait'),
+      photoItem('p-i68', 'Sweet Whisper', 'Gentle cheek kiss amidst glowing golden greenery', '/Pre-wedding/YASH INSTA POST/POST 6/DSC01827.jpg', 'portrait'),
+      photoItem('p-i69', 'Sunshine & Smiles', 'Warm close portrait cradling golden sunflowers', '/Pre-wedding/YASH INSTA POST/POST 6/DSC01829.jpg', 'portrait'),
+      photoItem('p-i70', 'Forehead Touch', 'Serene sunlit moment beneath golden branches', '/Pre-wedding/YASH INSTA POST/POST 6/DSC01831.jpg', 'portrait'),
+      photoItem('p-i71', 'Luminous Profile', 'Backlit close portrait glowing in pastel morning light', '/Pre-wedding/YASH INSTA POST/POST 6/DSC01832.jpg', 'portrait'),
+      photoItem('p-i72', 'Eye Contact in the Woods', 'Standing portrait filled with genuine warmth', '/Pre-wedding/YASH INSTA POST/POST 6/DSC01838.jpg', 'portrait'),
+      photoItem('p-i73', 'Waiting on the Trail', 'Wide-angle garden reveal with hidden sunflowers', '/Pre-wedding/YASH INSTA POST/untitled folder/DSC01759.jpg', 'landscape'),
+      photoItem('p-i74', 'Morning Anticipation', 'Wide composition across quiet botanical grounds', '/Pre-wedding/YASH INSTA POST/untitled folder/DSC01760.jpg', 'landscape'),
+      photoItem('p-i75', 'On One Knee', 'Romantic proposal frame beneath woodland trees', '/Pre-wedding/YASH INSTA POST/untitled folder/DSC01763.jpg', 'portrait'),
+      photoItem('p-i76', 'Intertwined Hands', 'Soft detail frame of linked hands in morning glow', '/Pre-wedding/YASH INSTA POST/untitled folder/DSC01853.jpg', 'landscape'),
+      photoItem('p-i77', 'Walk Along the Path', 'Editorial detail crop of sunlit linen & sunflowers', '/Pre-wedding/YASH INSTA POST/untitled folder/DSC01894.jpg', 'landscape'),
+      photoItem('p-i78', 'Side by Side — Finale', 'Minimalist mid-frame walk along the garden trail', '/Pre-wedding/YASH INSTA POST/untitled folder/DSC01895.jpg', 'portrait'),
+    ],
+  },
 ];
 
 export function getCategoryBySlug(slug) {
   if (!slug) return null;
   const cleanSlug = slug.toLowerCase().trim();
-  return categories.find(cat => cat.slug === cleanSlug) || null;
+  return categories.find((cat) => cat.slug === cleanSlug) || null;
 }

@@ -7,11 +7,11 @@ export default function Contact() {
         
         <div className={styles.header}>
           <span className="text-label">Inquiries</span>
-          <h2 className="text-display" style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', marginTop: '1rem' }}>
-            LET'S WORK<br />TOGETHER.
+          <h2 className="text-display" style={{ fontSize: 'clamp(2.4rem, 4.5vw, 4rem)', marginTop: '0.85rem' }}>
+            Let's talk about<br />your day.
           </h2>
           <p className={styles.subtitle}>
-            Currently accepting bookings for 2027.
+            Now booking weddings and portrait sessions for 2027.
           </p>
         </div>
 

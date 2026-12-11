@@ -1,88 +1,62 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { resolvePhotoAsset } from '../data/portfolioData';
 import CategoryButtons from './CategoryButtons';
 import styles from './Portfolio.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+function featuredWork(id, title, category, originalPath, size) {
+  const asset = resolvePhotoAsset(originalPath);
+  return {
+    id,
+    title,
+    category,
+    img: asset.thumbSrc,
+    width: asset.width,
+    height: asset.height,
+    alt: `${title} — ${asset.alt}`,
+    size,
+  };
+}
+
 const works = [
-  {
-    id: 1,
-    title: 'Ethereal Shadows',
-    category: 'Fashion',
-    img: 'https://images.unsplash.com/photo-1512316635851-4ea892790933?q=80&w=2000&auto=format&fit=crop',
-    size: 'large-portrait'
-  },
-  {
-    id: 2,
-    title: 'Urban Silence',
-    category: 'Street',
-    img: 'https://images.unsplash.com/photo-1517849845537-4d257902454a?q=80&w=2000&auto=format&fit=crop',
-    size: 'small-square'
-  },
-  {
-    id: 3,
-    title: 'Golden Hour',
-    category: 'Portrait',
-    img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=2000&auto=format&fit=crop',
-    size: 'medium-landscape'
-  },
-  {
-    id: 4,
-    title: 'Monochrome',
-    category: 'Editorial',
-    img: 'https://images.unsplash.com/photo-1485230405346-71acb9518d9c?q=80&w=2000&auto=format&fit=crop',
-    size: 'large-landscape'
-  },
-  {
-    id: 5,
-    title: 'Avant Garde',
-    category: 'Conceptual',
-    img: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2000&auto=format&fit=crop',
-    size: 'tall-portrait'
-  }
+  featuredWork(1, 'Sacred Silhouette', 'Wedding', '/Wedding/Zeel/Wedding/03 Final Post/04.jpeg', 'large-portrait'),
+  featuredWork(2, 'Golden Anticipation', 'Maternity', '/Baby Shower/Dr Arpita Maternity/07.jpg', 'small-square'),
+  featuredWork(3, 'Winds of Forever', 'Pre-Wedding', '/Pre-wedding/Dhruvil Shah/02/07.jpg', 'medium-landscape'),
+  featuredWork(4, 'Meadow Reverie', 'Pre-Wedding', '/Pre-wedding/Vijay & Urvi Pre wedding/DSC00840 copy.jpg', 'large-landscape'),
+  featuredWork(5, 'Royal Ascent', 'Wedding', '/Wedding/Zeel/Wedding/DSC02109.jpg.jpeg', 'tall-portrait'),
 ];
 
 export default function Portfolio({ onNavigate }) {
   const containerRefs = useRef([]);
 
   useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
       containerRefs.current.forEach((el) => {
         if (!el) return;
-        const img = el.querySelector('img');
-        
-        // Image reveal (clip-path)
-        gsap.fromTo(el,
-          { clipPath: 'inset(100% 0% 0% 0%)' },
+
+        // Lightweight one-time entrance reveal (avoids continuous per-frame scrub/clipPath thrashing)
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 28 },
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 1.5,
-            ease: 'power4.out',
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
             scrollTrigger: {
               trigger: el,
-              start: 'top 85%',
-            }
+              start: 'top 88%',
+              once: true,
+            },
           }
         );
-
-        // Subtle image scale parallax
-        if (img) {
-          gsap.fromTo(img,
-            { scale: 1.15 },
-            {
-              scale: 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true
-              }
-            }
-          );
-        }
       });
     });
 
@@ -93,22 +67,29 @@ export default function Portfolio({ onNavigate }) {
     <section id="portfolio" className={styles.portfolioSection}>
       <div className="container">
         <div className={styles.introBlock}>
-          <p className="text-label">01 — SELECTED WORK</p>
+          <p className="text-label">Selected Work</p>
           <h2 className={styles.introStatement}>
-            MOMENTS, FRAMES AND STORIES<br />CAPTURED WITH INTENTION.
+            Life Moves Fast, We Make It Last.
           </h2>
         </div>
 
         <div className={styles.grid}>
           {works.map((work, i) => (
-            <div 
-              key={work.id} 
+            <div
+              key={work.id}
               className={`${styles.gridItem} ${styles[work.size]}`}
               ref={el => containerRefs.current[i] = el}
               data-cursor="VIEW"
             >
               <div className={styles.imageWrapper}>
-                <img src={work.img} alt={work.title} loading="lazy" />
+                <img
+                  src={work.img}
+                  alt={work.alt}
+                  width={work.width}
+                  height={work.height}
+                  loading={i < 2 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
                 <div className={styles.overlay}>
                   <p className={styles.workCategory}>{work.category}</p>
                   <h3 className={styles.workTitle}>{work.title}</h3>
@@ -117,7 +98,7 @@ export default function Portfolio({ onNavigate }) {
             </div>
           ))}
         </div>
-        
+
         {/* Replaced View Full Archive with 4 Category Buttons */}
         <div className={styles.footer}>
           <CategoryButtons onNavigate={onNavigate} />

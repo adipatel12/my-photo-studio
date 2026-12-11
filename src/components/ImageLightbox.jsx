@@ -82,8 +82,11 @@ export default function ImageLightbox({ images, currentIndex, onClose, onIndexCh
       <div className={styles.imageContainer} onClick={(e) => e.stopPropagation()}>
         <img 
           key={currentImage.id}
-          src={currentImage.src} 
-          alt={currentImage.title} 
+          src={currentImage.fullSrc || currentImage.src} 
+          alt={currentImage.alt || currentImage.title} 
+          width={currentImage.fullWidth || currentImage.width}
+          height={currentImage.fullHeight || currentImage.height}
+          decoding="async"
           className={styles.mainImage}
         />
         

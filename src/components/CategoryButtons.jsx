@@ -5,12 +5,12 @@ export default function CategoryButtons({ onNavigate }) {
   return (
     <div className={styles.wrapper}>
       <div className={styles.header}>
-        <span className="text-label">EXPLORE ARCHIVE</span>
-        <h3 className={styles.sectionHeading}>SELECT A PORTFOLIO</h3>
+        <span className="text-label">Collections</span>
+        <h3 className={styles.sectionHeading}>Browse by Celebration</h3>
       </div>
 
       <div className={styles.grid}>
-        {categories.map((cat, index) => (
+        {categories.map((cat) => (
           <a
             key={cat.id}
             href={`/portfolio/${cat.slug}`}
@@ -23,26 +23,26 @@ export default function CategoryButtons({ onNavigate }) {
             }}
             data-cursor="EXPLORE"
           >
-            {/* Background image preview with darkened gradient */}
-            <div className={styles.bgWrapper}>
-              <img src={cat.coverImage} alt={cat.name} className={styles.bgImage} loading="lazy" />
-              <div className={styles.bgOverlay} />
+            <div className={styles.frame}>
+              <img
+                src={cat.coverImage}
+                alt={cat.name}
+                width={cat.coverWidth || 900}
+                height={cat.coverHeight || 1125}
+                className={styles.bgImage}
+                loading="lazy"
+                decoding="async"
+              />
             </div>
 
-            {/* Content */}
-            <div className={styles.cardContent}>
-              <div className={styles.cardTop}>
-                <span className={styles.index}>0{index + 1}</span>
-                <span className={styles.badge}>{cat.videos.length} FILMS · {cat.images.length} PHOTOS</span>
-              </div>
-              
-              <div className={styles.cardBottom}>
+            <div className={styles.cardMeta}>
+              <div className={styles.titleRow}>
                 <h4 className={styles.name}>{cat.name}</h4>
-                <div className={styles.ctaRow}>
-                  <span className={styles.ctaText}>View Gallery</span>
-                  <span className={styles.arrow}>→</span>
-                </div>
+                <span className={styles.arrow} aria-hidden="true">→</span>
               </div>
+              <span className={styles.count}>
+                {cat.videos.length} films · {cat.images.length} photographs
+              </span>
             </div>
           </a>
         ))}

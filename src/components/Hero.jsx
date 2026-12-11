@@ -1,24 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { resolvePhotoAsset } from '../data/portfolioData';
 import styles from './Hero.module.css';
+
+const heroPoster = resolvePhotoAsset('/Wedding/Zeel/Wedding/DSC02084.jpg.jpeg').thumbSrc;
 
 export default function Hero() {
   const videoRef = useRef(null);
-  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const handleLoaded = () => setIsLoaded(true);
-
-    if (video.readyState >= 2) {
-      setIsLoaded(true);
-    } else {
-      video.addEventListener('loadeddata', handleLoaded);
-      video.addEventListener('canplay', handleLoaded);
-    }
-
-    // Sound ON by default
+    // Sound ON by default when browser permits, fallback muted otherwise
     video.muted = false;
 
     // Helper to ensure audio is enabled on the first user interaction if browser policy deferred it
@@ -42,7 +35,7 @@ export default function Hero() {
       video.muted = false;
     }).catch(() => {
       // If browser Autoplay Policy requires user interaction first,
-      // start muted and seamlessly unmute upon the very first tap/click/scroll.
+      // start muted and seamlessly unmute upon the very first tap/click/gesture.
       video.muted = true;
       video.play().catch(() => {});
 
@@ -53,8 +46,6 @@ export default function Hero() {
     });
 
     return () => {
-      video.removeEventListener('loadeddata', handleLoaded);
-      video.removeEventListener('canplay', handleLoaded);
       cleanupListeners();
     };
   }, []);
@@ -63,20 +54,26 @@ export default function Hero() {
     <section className={styles.hero} id="hero">
       <div className={styles.sticky}>
 
-        {!isLoaded && (
-          <div className={styles.loader}>
-            <span>Loading Experience...</span>
-          </div>
-        )}
+        <img
+          src={heroPoster}
+          alt="Memories Photo Studio Wedding Cinema"
+          width={900}
+          height={600}
+          decoding="async"
+          fetchPriority="high"
+          className={styles.posterImg}
+        />
 
         <video
           ref={videoRef}
           className={styles.video}
           autoPlay
           loop
+          muted
           playsInline
-          preload="auto"
-          onLoadedData={() => setIsLoaded(true)}
+          webkit-playsinline="true"
+          preload="metadata"
+          poster={heroPoster}
         >
           <source src="/cinematic-hero.mp4" type="video/mp4" />
         </video>
@@ -84,10 +81,9 @@ export default function Hero() {
         {/* Subtle, non-intrusive vignette framing */}
         <div className={styles.overlay} aria-hidden="true" />
 
-        {/* Elegant centered scroll indicator */}
+        {/* Quiet bottom scroll cue */}
         <div className={styles.scrollHint}>
-          <span>SCROLL TO EXPLORE</span>
-          <span className={styles.scrollArrow}>↓</span>
+          <span>Scroll</span>
         </div>
 
       </div>

@@ -1,15 +1,16 @@
 :root {
-  --color-bg: #0c0c0c;
-  --color-bg-alt: #121212;
-  --color-text: #f4f4f2;
-  --color-text-muted: #828282;
-  --color-border: rgba(255, 255, 255, 0.08);
+  --color-bg: #0e0e0d;
+  --color-bg-alt: #141412;
+  --color-text: #f2efe9;
+  --color-text-muted: #9a958d;
+  --color-accent-warm: #c9b896;
+  --color-border: rgba(242, 239, 233, 0.1);
   --color-accent: #ffffff;
   
-  --font-display: 'Cormorant Garamond', serif;
-  --font-sans: 'Jost', sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
   
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
@@ -37,9 +38,9 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
-  font-weight: 300;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 
 a {
@@ -71,7 +72,7 @@ img {
 }
 
 .container {
-  max-width: 1400px;
+  max-width: 1380px;
   margin: 0 auto;
   padding: 0 5vw;
 }
@@ -88,40 +89,40 @@ footer {
   z-index: 10;
 }
 
-/* ── Refined Editorial Utility Classes ── */
+/* ── Editorial Typography Utilities ── */
 .text-label {
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
 .text-display {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 7.5vw, 7.5rem);
-  font-weight: 300;
-  line-height: 0.95;
-  text-transform: uppercase;
+  font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
 }
 
-/* Minimalist Editorial Button */
+/* Clean Studio Hairline Button */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.95rem 2.2rem;
+  padding: 0.9rem 2rem;
   font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text);
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 2px;
-  transition: all 0.3s ease;
+  border: 1px solid rgba(242, 239, 233, 0.28);
+  border-radius: 0;
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
   cursor: pointer;
 }
 

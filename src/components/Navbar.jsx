@@ -7,31 +7,67 @@ export default function Navbar({ currentPath = '/', onNavigate }) {
   const navRef = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
+  // Close mobile menu on desktop resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 768 && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMobileMenuOpen]);
 
   useEffect(() => {
-    // Initial entrance animation
-    gsap.fromTo(navRef.current, 
-      { opacity: 0, y: -20 },
-      { 
-        opacity: 1, 
-        y: 0, 
-        duration: 1.2, 
-        ease: 'power3.out', 
-        delay: 0.3,
-        onComplete: () => {
-          if (navRef.current) {
-            gsap.set(navRef.current, { clearProps: 'transform' });
-          }
-        }
-      }
-    );
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !navRef.current) return;
 
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        navRef.current,
+        { opacity: 0, y: -20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.0,
+          ease: 'power3.out',
+          delay: 0.2,
+          onComplete: () => {
+            if (navRef.current) {
+              gsap.set(navRef.current, { clearProps: 'transform' });
+            }
+          },
+        }
+      );
+    });
+
+    return () => ctx.revert();
+  }, []);
+
+  useEffect(() => {
     let lastScrollY = window.scrollY;
 
     const onScroll = () => {
+      // Don't auto-hide navbar while mobile menu is open
+      if (isMobileMenuOpen) return;
+
       const currentScrollY = window.scrollY;
 
-      // 1. Activate dark frosted glass background when scrolled past top hero padding
+      // 1. Activate dark matte background when scrolled past top hero padding
       if (currentScrollY > 60) {
         setIsScrolled(true);
       } else {
@@ -53,11 +89,14 @@ export default function Navbar({ currentPath = '/', onNavigate }) {
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [isMobileMenuOpen]);
 
   const handleLinkClick = (e, targetHash) => {
     e.preventDefault();
+    setIsMobileMenuOpen(false);
     if (onNavigate) {
       if (currentPath !== '/') {
         onNavigate('/' + targetHash);
@@ -70,32 +109,114 @@ export default function Navbar({ currentPath = '/', onNavigate }) {
     }
   };
 
+  const handleCategoryClick = (e, path) => {
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    if (onNavigate) {
+      onNavigate(path);
+    }
+  };
+
   const handleLogoClick = (e) => {
     e.preventDefault();
+    setIsMobileMenuOpen(false);
     if (onNavigate) {
       onNavigate('/');
     }
   };
 
+  const toggleMobileMenu = () => {
+    setIsMobileMenuOpen((prev) => !prev);
+  };
+
   const navClasses = [
     styles.nav,
-    isScrolled ? styles.navScrolled : '',
-    isHidden ? styles.navHidden : ''
+    isScrolled || isMobileMenuOpen ? styles.navScrolled : '',
+    isHidden && !isMobileMenuOpen ? styles.navHidden : ''
   ].filter(Boolean).join(' ');
 
   return (
-    <nav ref={navRef} className={navClasses}>
-      <div className={styles.logo}>
-        <a href="/" onClick={handleLogoClick} aria-label="Memories Photo Studio Home">
-          <Logo height={38} className={styles.logoImg} />
-        </a>
+    <>
+      <nav ref={navRef} className={navClasses}>
+        <div className={styles.logo}>
+          <a href="/" onClick={handleLogoClick} aria-label="Memories Photo Studio Home">
+            <Logo height={38} className={styles.logoImg} />
+          </a>
+        </div>
+
+        {/* Desktop Links */}
+        <ul className={styles.links}>
+          <li><a href="#portfolio" onClick={(e) => handleLinkClick(e, '#portfolio')}>WORK</a></li>
+          <li><a href="#services" onClick={(e) => handleLinkClick(e, '#services')}>SERVICES</a></li>
+          <li><a href="#about" onClick={(e) => handleLinkClick(e, '#about')}>ABOUT</a></li>
+          <li><a href="#contact" onClick={(e) => handleLinkClick(e, '#contact')}>CONTACT</a></li>
+        </ul>
+
+        {/* Mobile Hamburger Toggle */}
+        <button
+          type="button"
+          className={`${styles.mobileMenuBtn} ${isMobileMenuOpen ? styles.mobileMenuBtnOpen : ''}`}
+          onClick={toggleMobileMenu}
+          aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={isMobileMenuOpen}
+        >
+          <span className={styles.hamburgerLine} />
+          <span className={styles.hamburgerLine} />
+        </button>
+      </nav>
+
+      {/* Mobile Drawer Overlay */}
+      <div 
+        className={`${styles.mobileOverlay} ${isMobileMenuOpen ? styles.mobileOverlayOpen : ''}`}
+        aria-hidden={!isMobileMenuOpen}
+      >
+        <div className={styles.mobileDrawerContent}>
+          <div className={styles.mobileNavGroup}>
+            <span className={styles.mobileNavLabel}>Menu</span>
+            <ul className={styles.mobileLinks}>
+              <li>
+                <a href="#portfolio" onClick={(e) => handleLinkClick(e, '#portfolio')}>
+                  <span>WORK</span>
+                  <span className={styles.mobileArrow}>→</span>
+                </a>
+              </li>
+              <li>
+                <a href="#services" onClick={(e) => handleLinkClick(e, '#services')}>
+                  <span>SERVICES</span>
+                  <span className={styles.mobileArrow}>→</span>
+                </a>
+              </li>
+              <li>
+                <a href="#about" onClick={(e) => handleLinkClick(e, '#about')}>
+                  <span>ABOUT</span>
+                  <span className={styles.mobileArrow}>→</span>
+                </a>
+              </li>
+              <li>
+                <a href="#contact" onClick={(e) => handleLinkClick(e, '#contact')}>
+                  <span>CONTACT</span>
+                  <span className={styles.mobileArrow}>→</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className={styles.mobileNavGroup}>
+            <span className={styles.mobileNavLabel}>Portfolios</span>
+            <div className={styles.mobileCategoryGrid}>
+              <a href="/portfolio/wedding" onClick={(e) => handleCategoryClick(e, '/portfolio/wedding')}>Wedding</a>
+              <a href="/portfolio/baby-shower" onClick={(e) => handleCategoryClick(e, '/portfolio/baby-shower')}>Baby Shower</a>
+              <a href="/portfolio/commercial" onClick={(e) => handleCategoryClick(e, '/portfolio/commercial')}>Commercial</a>
+              <a href="/portfolio/pre-wedding" onClick={(e) => handleCategoryClick(e, '/portfolio/pre-wedding')}>Pre-Wedding</a>
+            </div>
+          </div>
+
+          <div className={styles.mobileFooterInfo}>
+            <p className={styles.mobileStudioTitle}>Memories Photo Studio</p>
+            <p className={styles.mobileStudioTagline}>Capturing genuine emotions & timeless stories</p>
+          </div>
+        </div>
       </div>
-      <ul className={styles.links}>
-        <li><a href="#portfolio" onClick={(e) => handleLinkClick(e, '#portfolio')}>WORK</a></li>
-        <li><a href="#services" onClick={(e) => handleLinkClick(e, '#services')}>SERVICES</a></li>
-        <li><a href="#about" onClick={(e) => handleLinkClick(e, '#about')}>ABOUT</a></li>
-        <li><a href="#contact" onClick={(e) => handleLinkClick(e, '#contact')}>CONTACT</a></li>
-      </ul>
-    </nav>
+    </>
   );
 }

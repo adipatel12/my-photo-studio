@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Unoptimized original studio photographs (kept locally, excluded from deployment)
+originals/
