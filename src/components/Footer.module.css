@@ -7,8 +7,12 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 4rem;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 3.5rem;
+}
+
+.grid > div {
+  min-width: 0;
 }
 
 .logoWrapper {
@@ -86,14 +90,21 @@
 
 @media (max-width: 768px) {
   .footer {
-    padding: 7vh 0 4vh 0;
+    padding: 7vh 0 calc(4vh + env(safe-area-inset-bottom, 0px) + 56px) 0;
   }
   .logoImg {
     height: 30px;
   }
   .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2.5rem 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1.5rem;
+  }
+  .linkList a,
+  .legalList a {
+    padding: 4px 0;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
   }
   .bottomBar {
     margin-top: 5vh;

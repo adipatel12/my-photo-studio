@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import styles from './ImageLightbox.module.css';
 
 export default function ImageLightbox({ images, currentIndex, onClose, onIndexChange }) {
   const currentImage = images[currentIndex];
+  const touchStartX = useRef(null);
+  const touchStartY = useRef(null);
 
   useEffect(() => {
     // Lock body scrolling
@@ -31,19 +33,40 @@ export default function ImageLightbox({ images, currentIndex, onClose, onIndexCh
   if (!currentImage) return null;
 
   const handlePrev = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     onIndexChange((currentIndex - 1 + images.length) % images.length);
   };
 
   const handleNext = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     onIndexChange((currentIndex + 1) % images.length);
+  };
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    const dy = e.changedTouches[0].clientY - touchStartY.current;
+    touchStartX.current = null;
+    touchStartY.current = null;
+
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) handleNext();
+      else handlePrev();
+    }
   };
 
   return (
     <div 
       className={styles.backdrop} 
       onClick={onClose}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       role="dialog"
       aria-modal="true"
       aria-label="Photo Lightbox"
@@ -66,18 +89,6 @@ export default function ImageLightbox({ images, currentIndex, onClose, onIndexCh
         </button>
       </div>
 
-      {/* Prev Navigation Button */}
-      <button 
-        type="button" 
-        className={`${styles.navBtn} ${styles.prevBtn}`} 
-        onClick={handlePrev}
-        aria-label="Previous photo"
-      >
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-
       {/* Main Image Container */}
       <div className={styles.imageContainer} onClick={(e) => e.stopPropagation()}>
         <img 
@@ -99,17 +110,30 @@ export default function ImageLightbox({ images, currentIndex, onClose, onIndexCh
         )}
       </div>
 
-      {/* Next Navigation Button */}
-      <button 
-        type="button" 
-        className={`${styles.navBtn} ${styles.nextBtn}`} 
-        onClick={handleNext}
-        aria-label="Next photo"
-      >
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
+      {/* Prev / Next Navigation Buttons */}
+      <div className={styles.navControls} onClick={(e) => e.stopPropagation()}>
+        <button 
+          type="button" 
+          className={`${styles.navBtn} ${styles.prevBtn}`} 
+          onClick={handlePrev}
+          aria-label="Previous photo"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <button 
+          type="button" 
+          className={`${styles.navBtn} ${styles.nextBtn}`} 
+          onClick={handleNext}
+          aria-label="Next photo"
+        >
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
 
     </div>
   );

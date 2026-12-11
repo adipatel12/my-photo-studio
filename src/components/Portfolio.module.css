@@ -30,6 +30,7 @@
 .gridItem {
   position: relative;
   overflow: hidden;
+  min-width: 0;
   cursor: none; /* For custom cursor */
 }
 
@@ -133,53 +134,98 @@
   justify-content: center;
 }
 
+/* ── TOUCH DEVICES: Keep subtle caption visible without hover ── */
+@media (hover: none) {
+  .overlay {
+    opacity: 1;
+    background: linear-gradient(180deg, transparent 45%, rgba(14, 14, 13, 0.84) 100%);
+  }
+  .workCategory,
+  .workTitle {
+    transform: translateY(0);
+  }
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 992px) {
   .portfolioSection {
     padding: 10vh 0;
   }
   .introBlock {
-    margin-bottom: 8vh;
-    gap: 1.25rem;
+    margin-bottom: 6vh;
+    gap: 1rem;
   }
   .grid {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
   }
   .gridItem {
-    margin-top: 0 !important; /* Reset overlaps on mobile */
-    aspect-ratio: 4 / 5 !important;
-    width: 100%;
+    margin-top: 0 !important;
+    grid-column: span 1;
     border-radius: 2px;
+  }
+  .large-portrait {
+    aspect-ratio: 4 / 5;
+  }
+  .small-square {
+    aspect-ratio: 4 / 5;
+  }
+  .medium-landscape {
+    grid-column: span 2;
+    aspect-ratio: 16 / 9;
+  }
+  .large-landscape {
+    grid-column: span 2;
+    aspect-ratio: 3 / 2;
+  }
+  .tall-portrait {
+    grid-column: span 2;
+    aspect-ratio: 4 / 5;
+    max-width: 480px;
+    width: 100%;
+    justify-self: center;
   }
   .overlay {
     opacity: 1;
-    background: linear-gradient(to bottom, transparent 35%, rgba(0, 0, 0, 0.88) 100%);
+    background: linear-gradient(180deg, transparent 45%, rgba(14, 14, 13, 0.84) 100%);
     padding: 1.5rem;
   }
   .workCategory, .workTitle {
     transform: translateY(0);
   }
   .workTitle {
-    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    font-size: clamp(1.35rem, 4vw, 2rem);
   }
   .footer {
     margin-top: 7vh;
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .portfolioSection {
     padding: 8vh 0;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .gridItem,
+  .medium-landscape,
+  .large-landscape,
+  .tall-portrait {
+    grid-column: span 1;
+    max-width: none;
+  }
+  .small-square {
+    aspect-ratio: 1 / 1;
   }
   .overlay {
     padding: 1.25rem;
   }
   .workCategory {
-    font-size: 0.62rem;
+    font-size: 0.65rem;
   }
   .workTitle {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
   }
 }

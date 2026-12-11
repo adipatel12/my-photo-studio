@@ -12,20 +12,43 @@
   align-items: center;
 }
 
+.textContent {
+  min-width: 0;
+}
+
+.mobilePreview {
+  display: none;
+}
+
 .list {
   display: flex;
   flex-direction: column;
 }
 
 .listItem {
-  padding: 2.5rem 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  transition: all 0.4s var(--ease-out);
-  cursor: none; /* Let custom cursor take over */
+  transition: border-color 0.4s var(--ease-out);
 }
 
 .listItem:first-child {
   border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.listButton {
+  width: 100%;
+  padding: 2.2rem 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: none;
+  display: block;
+}
+
+@media (pointer: coarse) {
+  .listButton {
+    cursor: pointer;
+  }
 }
 
 .itemHeader {
@@ -61,7 +84,7 @@
   transition: color 0.35s var(--ease-out);
 }
 
-/* Subtle Hover */
+/* Subtle Hover on Desktop */
 .listItem:hover {
   border-bottom-color: rgba(242, 239, 233, 0.45);
 }
@@ -74,7 +97,7 @@
   color: var(--color-text);
 }
 
-/* ── Image Reveal Area ── */
+/* ── Desktop Image Reveal Area ── */
 .imageRevealArea {
   position: relative;
   width: 100%;
@@ -114,18 +137,40 @@
   }
   .container {
     grid-template-columns: 1fr;
+    gap: 2.5rem;
   }
   .imageRevealArea {
     display: none;
   }
+  .mobilePreview {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    background-color: var(--color-bg-alt);
+  }
+  .mobilePreview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+  .listItemActive {
+    border-bottom-color: rgba(242, 239, 233, 0.45);
+  }
+  .listItemActive .itemDesc {
+    color: var(--color-text);
+  }
   .itemDesc {
-    padding-left: 0;
+    padding-left: calc(1rem + 15px);
   }
   .itemHeader {
     gap: 1rem;
   }
-  .listItem:hover .itemHeader {
-    transform: translateX(10px);
+  .listButton {
+    padding: 1.5rem 0;
   }
 }
 
@@ -133,16 +178,18 @@
   .servicesSection {
     padding: 8vh 0;
   }
-  .listItem {
-    padding: 1.5rem 0;
+  .listButton {
+    padding: 1.25rem 0;
+    min-height: 54px;
     cursor: pointer;
   }
   .itemTitle {
-    font-size: clamp(1.5rem, 6.5vw, 2.2rem);
+    font-size: clamp(1.55rem, 6.5vw, 2.2rem);
   }
   .itemDesc {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     line-height: 1.5;
-    margin-top: 0.3rem;
+    padding-left: 0;
+    margin-top: 0.25rem;
   }
 }

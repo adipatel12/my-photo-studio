@@ -9,15 +9,24 @@ export default function Navbar({ currentPath = '/', onNavigate }) {
   const [isHidden, setIsHidden] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll & support Escape key when mobile menu is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
+    if (!isMobileMenuOpen) {
       document.body.style.overflow = '';
+      return;
     }
+
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isMobileMenuOpen]);
 
@@ -159,6 +168,7 @@ export default function Navbar({ currentPath = '/', onNavigate }) {
           onClick={toggleMobileMenu}
           aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMobileMenuOpen}
+          aria-controls="mobile-navigation-drawer"
         >
           <span className={styles.hamburgerLine} />
           <span className={styles.hamburgerLine} />
@@ -167,53 +177,54 @@ export default function Navbar({ currentPath = '/', onNavigate }) {
 
       {/* Mobile Drawer Overlay */}
       <div 
+        id="mobile-navigation-drawer"
         className={`${styles.mobileOverlay} ${isMobileMenuOpen ? styles.mobileOverlayOpen : ''}`}
         aria-hidden={!isMobileMenuOpen}
       >
         <div className={styles.mobileDrawerContent}>
           <div className={styles.mobileNavGroup}>
-            <span className={styles.mobileNavLabel}>Menu</span>
+            <span className={styles.mobileNavLabel}>Navigation</span>
             <ul className={styles.mobileLinks}>
               <li>
-                <a href="#portfolio" onClick={(e) => handleLinkClick(e, '#portfolio')}>
-                  <span>WORK</span>
-                  <span className={styles.mobileArrow}>→</span>
+                <a href="#portfolio" onClick={(e) => handleLinkClick(e, '#portfolio')} tabIndex={isMobileMenuOpen ? 0 : -1}>
+                  <span>Work</span>
+                  <span className={styles.mobileArrow} aria-hidden="true">→</span>
                 </a>
               </li>
               <li>
-                <a href="#services" onClick={(e) => handleLinkClick(e, '#services')}>
-                  <span>SERVICES</span>
-                  <span className={styles.mobileArrow}>→</span>
+                <a href="#services" onClick={(e) => handleLinkClick(e, '#services')} tabIndex={isMobileMenuOpen ? 0 : -1}>
+                  <span>Services</span>
+                  <span className={styles.mobileArrow} aria-hidden="true">→</span>
                 </a>
               </li>
               <li>
-                <a href="#about" onClick={(e) => handleLinkClick(e, '#about')}>
-                  <span>ABOUT</span>
-                  <span className={styles.mobileArrow}>→</span>
+                <a href="#about" onClick={(e) => handleLinkClick(e, '#about')} tabIndex={isMobileMenuOpen ? 0 : -1}>
+                  <span>About</span>
+                  <span className={styles.mobileArrow} aria-hidden="true">→</span>
                 </a>
               </li>
               <li>
-                <a href="#contact" onClick={(e) => handleLinkClick(e, '#contact')}>
-                  <span>CONTACT</span>
-                  <span className={styles.mobileArrow}>→</span>
+                <a href="#contact" onClick={(e) => handleLinkClick(e, '#contact')} tabIndex={isMobileMenuOpen ? 0 : -1}>
+                  <span>Contact</span>
+                  <span className={styles.mobileArrow} aria-hidden="true">→</span>
                 </a>
               </li>
             </ul>
           </div>
 
           <div className={styles.mobileNavGroup}>
-            <span className={styles.mobileNavLabel}>Portfolios</span>
+            <span className={styles.mobileNavLabel}>Collections</span>
             <div className={styles.mobileCategoryGrid}>
-              <a href="/portfolio/wedding" onClick={(e) => handleCategoryClick(e, '/portfolio/wedding')}>Wedding</a>
-              <a href="/portfolio/baby-shower" onClick={(e) => handleCategoryClick(e, '/portfolio/baby-shower')}>Baby Shower</a>
-              <a href="/portfolio/commercial" onClick={(e) => handleCategoryClick(e, '/portfolio/commercial')}>Commercial</a>
-              <a href="/portfolio/pre-wedding" onClick={(e) => handleCategoryClick(e, '/portfolio/pre-wedding')}>Pre-Wedding</a>
+              <a href="/portfolio/wedding" onClick={(e) => handleCategoryClick(e, '/portfolio/wedding')} tabIndex={isMobileMenuOpen ? 0 : -1}>Wedding</a>
+              <a href="/portfolio/baby-shower" onClick={(e) => handleCategoryClick(e, '/portfolio/baby-shower')} tabIndex={isMobileMenuOpen ? 0 : -1}>Baby Shower</a>
+              <a href="/portfolio/commercial" onClick={(e) => handleCategoryClick(e, '/portfolio/commercial')} tabIndex={isMobileMenuOpen ? 0 : -1}>Commercial</a>
+              <a href="/portfolio/pre-wedding" onClick={(e) => handleCategoryClick(e, '/portfolio/pre-wedding')} tabIndex={isMobileMenuOpen ? 0 : -1}>Pre-Wedding</a>
             </div>
           </div>
 
           <div className={styles.mobileFooterInfo}>
             <p className={styles.mobileStudioTitle}>Memories Photo Studio</p>
-            <p className={styles.mobileStudioTagline}>Capturing genuine emotions & timeless stories</p>
+            <p className={styles.mobileStudioTagline}>Candid photography &amp; cinema</p>
           </div>
         </div>
       </div>

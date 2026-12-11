@@ -20,18 +20,18 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   cursor: none;
 }
 
 @media (pointer: coarse) {
-  body {
+  html, body {
     cursor: auto;
   }
 }
@@ -107,11 +107,21 @@ footer {
   letter-spacing: -0.02em;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid var(--color-accent-warm);
+  outline-offset: 3px;
+}
+
 /* Clean Studio Hairline Button */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   padding: 0.9rem 2rem;
   font-family: var(--font-sans);
   font-size: 0.76rem;

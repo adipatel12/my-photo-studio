@@ -28,6 +28,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   font-family: var(--font-sans);
   font-size: 0.7rem;
   font-weight: 500;
@@ -35,7 +36,7 @@
   text-transform: uppercase;
   cursor: pointer;
   transition: all 0.25s ease;
-  padding: 7px 14px;
+  padding: 8px 16px;
   border-radius: 2px;
 }
 
@@ -82,6 +83,10 @@
 }
 
 .switchPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 500;
@@ -463,6 +468,14 @@
   line-height: 1.6;
 }
 
+/* ── TOUCH DEVICES: Keep subtle caption visible ── */
+@media (hover: none) {
+  .photoOverlay {
+    opacity: 1;
+    background: linear-gradient(180deg, transparent 52%, rgba(0, 0, 0, 0.85) 100%);
+  }
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 1024px) {
   .videoGrid {
@@ -485,26 +498,23 @@
     gap: 1rem;
     margin-bottom: 2rem;
   }
+  .breadcrumbs {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
   .categorySwitcher {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    flex-wrap: nowrap;
-    padding-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 2.2rem;
     width: 100%;
   }
-  .categorySwitcher::-webkit-scrollbar {
-    display: none;
-  }
   .switchPill {
-    flex-shrink: 0;
     white-space: nowrap;
-    padding: 7px 14px;
-    font-size: 0.68rem;
+    padding: 8px 14px;
+    font-size: 0.7rem;
   }
   .heroTitle {
-    font-size: clamp(2.2rem, 8vw, 3.2rem);
+    font-size: clamp(2rem, 8vw, 3rem);
   }
   .sectionHeader {
     flex-direction: column;
@@ -529,10 +539,14 @@
     background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.85) 100%);
   }
   .ctaBox {
-    padding: 3rem 1.5rem;
+    padding: 2.5rem 1.25rem;
+  }
+  .ctaBox button {
+    width: 100%;
+    max-width: 320px;
   }
   .ctaHeading {
-    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
   }
 }
 
